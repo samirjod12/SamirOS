@@ -21,7 +21,7 @@ echo "$ISO_REPORT"
 echo "$ISO_REPORT" | grep -qi "El Torito" || { echo "FAIL: Missing El Torito boot record."; exit 1; }
 
 # Verify required files exist inside the ISO image
-ISO_LIST="$(xorriso -indev SamirOS.iso -find / -print 2>/dev/null)"
+ISO_LIST="$(xorriso -indev SamirOS.iso -find / -exec echo -- 2>/dev/null)"
 for req in "/boot/vmlinuz-samiros" "/boot/initramfs-samiros.img" "/live/rootfs.squashfs" "/boot/grub/grub.cfg"; do
   echo "$ISO_LIST" | grep -q "$req" || { echo "FAIL: Missing $req inside SamirOS.iso"; exit 1; }
 done

@@ -32,10 +32,15 @@ else
 fi
 
 # 2. Boot SamirOS.iso directly in QEMU (UEFI via OVMF if available)
-if [[ -f /usr/share/ovmf/OVMF.fd || -f /usr/share/OVMF/OVMF_CODE.fd ]]; then
-  OVMF="/usr/share/ovmf/OVMF.fd"
-  [[ -f /usr/share/OVMF/OVMF_CODE.fd ]] && OVMF="/usr/share/OVMF/OVMF_CODE.fd"
-  echo "[2/3] Testing ISO UEFI Boot with OVMF (timeout 40s)..." | tee -a "$REPORT"
+OVMF=""
+for candidate in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/ovmf/OVMF.fd /usr/share/qemu/OVMF.fd /usr/share/OVMF/OVMF_CODE.fd; do
+  if [[ -f "$candidate" ]]; then
+    OVMF="$candidate"
+    break
+  fi
+done
+if [[ -n "$OVMF" ]]; then
+  echo "[2/3] Testing ISO UEFI Boot with $OVMF (timeout 40s)..." | tee -a "$REPORT"
   timeout 40 qemu-system-x86_64 \
     "${KVM_ARGS[@]}" \
     -m 1024 \

@@ -45,7 +45,7 @@ fi
 # Wait up to 15 seconds for live media (USB/ISO) containing /live/rootfs.squashfs
 LIVE_DEV=""
 TRIES=0
-while [ "$TRIES" -lt 30 ]; do
+while [ "$TRIES" -lt 15 ]; do
     mdev -s
     for dev in /dev/sr* /dev/sd* /dev/nvme* /dev/vd* /dev/hd*; do
         [ -b "$dev" ] || continue
@@ -58,7 +58,7 @@ while [ "$TRIES" -lt 30 ]; do
         fi
     done
     TRIES=$((TRIES + 1))
-    sleep 0.5
+    sleep 1
 done
 
 if [ -z "$LIVE_DEV" ]; then

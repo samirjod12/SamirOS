@@ -11,8 +11,14 @@ fi
 
 UEFI_ARGS=()
 if [[ "$MODE" == "uefi" ]]; then
-  OVMF="/usr/share/ovmf/OVMF.fd"
-  [[ -f /usr/share/OVMF/OVMF_CODE.fd ]] && OVMF="/usr/share/OVMF/OVMF_CODE.fd"
+  OVMF=""
+  for candidate in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/ovmf/OVMF.fd /usr/share/qemu/OVMF.fd /usr/share/OVMF/OVMF_CODE.fd; do
+    [[ -f "$candidate" ]] && { OVMF="$candidate"; break; }
+  done
+  if [[ -z "$OVMF" ]]; then
+    echo "ERROR: OVMF firmware not found. Install ovmf."
+    exit 1
+  fi
   UEFI_ARGS=(-bios "$OVMF")
 fi
 

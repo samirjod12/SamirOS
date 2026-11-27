@@ -3,7 +3,7 @@ set -euo pipefail
 source config/samiros.conf
 
 ISO_ROOT="build/iso-root"
-mkdir -p "$ISO_ROOT/boot/grub" "$ISO_ROOT/isolinux"
+mkdir -p "$ISO_ROOT/boot/grub" "$ISO_ROOT/isolinux" build-logs
 
 cp boot/grub/grub.cfg "$ISO_ROOT/boot/grub/grub.cfg"
 cp boot/isolinux/isolinux.cfg "$ISO_ROOT/isolinux/isolinux.cfg"
