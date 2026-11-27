@@ -1,0 +1,39 @@
+# SamirOS Start Menu Configuration (jgmenu)
+# Triggered by clicking the official SamirOS logo in the bottom-left taskbar.
+
+stay_alive = 0
+tint2_look = 0
+position_mode = fixed
+terminal_exec = lxterminal
+terminal_args = -e
+menu_width = 250
+menu_padding_top = 8
+menu_padding_right = 8
+menu_padding_bottom = 8
+menu_padding_left = 8
+menu_radius = 4
+menu_border = 1
+menu_halign = left
+menu_valign = bottom
+menu_margin_x = 6
+menu_margin_y = 42
+sub_spacing = 4
+item_margin_x = 4
+item_margin_y = 3
+item_height = 30
+item_padding_x = 8
+item_radius = 4
+item_border = 0
+sep_height = 6
+font = DejaVu Sans 10
+icon_size = 18
+icon_theme = SamirOS-Mono
+color_menu_bg = #000000 100
+color_menu_border = #2e2e2e 100
+color_norm_bg = #000000 0
+color_norm_fg = #e5e5e5 100
+color_sel_bg = #1a1a1a 100
+color_sel_fg = #ffffff 100
+color_sel_border = #333333 100
+color_sep_fg = #222222 100
+csv_cmd = cat /etc/xdg/jgmenu/prepend.csv

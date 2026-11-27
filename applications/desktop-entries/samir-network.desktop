@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Network
+Comment=Wi-Fi and Network Configuration
+Exec=/usr/local/bin/samir-network
+Icon=samir-network
+Terminal=false
+Categories=Settings;Network;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Settings
+Comment=Configure Display, Network, Audio, Power, Updates & Locale
+Exec=/usr/local/bin/samir-settings
+Icon=samir-settings
+Terminal=false
+Categories=Settings;System;

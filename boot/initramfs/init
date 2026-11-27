@@ -1,0 +1,110 @@
+#!/bin/sh
+# SamirOS Live & Persistent Initramfs Init Script
+
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm /run /mnt/media /mnt/ro /mnt/rw /mnt/work /newroot
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+
+# Parse kernel command line parameters
+CMDLINE="$(cat /proc/cmdline)"
+PERSIST=0
+RECOVERY=0
+CI_PROBE=0
+SPLASH=0
+
+for arg in $CMDLINE; do
+    case "$arg" in
+        samiros.persist=1) PERSIST=1 ;;
+        samiros.recovery=1) RECOVERY=1 ;;
+        samiros.ci_probe=1) CI_PROBE=1 ;;
+        splash) SPLASH=1 ;;
+    esac
+done
+
+# Populate device nodes and load essential live-media modules
+echo /sbin/mdev > /proc/sys/kernel/hotplug
+mdev -s
+
+for mod in loop squashfs overlay isofs vfat ext4 usb-storage uas sr_mod sd_mod ahci nvme virtio_blk; do
+    modprobe "$mod" 2>/dev/null || true
+done
+
+# Early Plymouth OLED splash when graphical boot is requested
+if [ "$SPLASH" -eq 1 ] && [ "$RECOVERY" -eq 0 ] && [ "$CI_PROBE" -eq 0 ] && [ -x /sbin/plymouthd ]; then
+    mkdir -p /run/plymouth
+    /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
+    /bin/plymouth --show-splash 2>/dev/null || true
+    /bin/plymouth display-message --text="Starting SamirOS..." 2>/dev/null || true
+fi
+
+# Wait up to 15 seconds for live media (USB/ISO) containing /live/rootfs.squashfs
+LIVE_DEV=""
+TRIES=0
+while [ "$TRIES" -lt 30 ]; do
+    mdev -s
+    for dev in /dev/sr* /dev/sd* /dev/nvme* /dev/vd* /dev/hd*; do
+        [ -b "$dev" ] || continue
+        if mount -o ro "$dev" /mnt/media 2>/dev/null; then
+            if [ -f /mnt/media/live/rootfs.squashfs ]; then
+                LIVE_DEV="$dev"
+                break 2
+            fi
+            umount /mnt/media 2>/dev/null || true
+        fi
+    done
+    TRIES=$((TRIES + 1))
+    sleep 0.5
+done
+
+if [ -z "$LIVE_DEV" ]; then
+    echo "SAMIROS_ERROR: Could not locate /live/rootfs.squashfs on any block device."
+    echo "Dropping to initramfs emergency shell."
+    exec /bin/sh
+fi
+
+echo "SAMIROS_INITRAMFS: Found live media on $LIVE_DEV"
+
+if ! mount -t squashfs -o loop,ro /mnt/media/live/rootfs.squashfs /mnt/ro; then
+    echo "SAMIROS_ERROR: Failed to mount /live/rootfs.squashfs"
+    exec /bin/sh
+fi
+
+# Configure OverlayFS writable layer (Persistent partition or volatile tmpfs)
+PERSIST_ACTIVE=0
+if [ "$PERSIST" -eq 1 ]; then
+    PERSIST_DEV="$(blkid -L SAMIROS_PERSIST 2>/dev/null || true)"
+    if [ -n "$PERSIST_DEV" ] && mount -o rw "$PERSIST_DEV" /mnt/rw 2>/dev/null; then
+        mkdir -p /mnt/rw/upper /mnt/rw/work
+        PERSIST_ACTIVE=1
+        echo "SAMIROS_INITRAMFS: Persistent storage mounted from $PERSIST_DEV"
+    else
+        echo "SAMIROS_INITRAMFS: SAMIROS_PERSIST label not found; falling back to tmpfs."
+    fi
+fi
+
+if [ "$PERSIST_ACTIVE" -eq 0 ]; then
+    mount -t tmpfs -o size=75% tmpfs /mnt/rw
+    mkdir -p /mnt/rw/upper /mnt/rw/work
+fi
+
+mount -t overlay overlay \
+    -o "lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work" \
+    /newroot
+
+# Move live media & run directory into /newroot
+mkdir -p /newroot/mnt/live-media /newroot/run
+mount --move /mnt/media /newroot/mnt/live-media
+mount --move /run /newroot/run
+
+if [ "$RECOVERY" -eq 1 ]; then
+    echo "SAMIROS_RECOVERY: Entering recovery root shell."
+    exec switch_root /newroot /bin/sh
+fi
+
+echo "SAMIROS_INITRAMFS_OK"
+exec switch_root /newroot /sbin/init

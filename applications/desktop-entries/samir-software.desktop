@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Software
+Comment=Install, Remove & Update Alpine Packages
+Exec=/usr/local/bin/samir-software
+Icon=samir-software
+Terminal=false
+Categories=System;PackageManager;

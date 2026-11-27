@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SamirOS Menu
+Comment=Open SamirOS Application Menu
+Exec=/usr/local/bin/samir-menu
+Icon=/usr/share/samiros/branding/start-logo.png
+Terminal=false
+Categories=System;
+NoDisplay=true

@@ -1,0 +1,86 @@
+# SamirOS-OLED Openbox Window Theme
+# Pure OLED black surfaces, 1px hairline borders, white typography, zero gradients.
+
+border.width: 1
+padding.width: 6
+padding.height: 4
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+menu.border.width: 1
+menu.overlap.x: -2
+menu.overlap.y: 0
+
+# Window borders
+window.active.border.color: #3a3a3a
+window.inactive.border.color: #1a1a1a
+window.active.client.color: #000000
+window.inactive.client.color: #000000
+
+# Active titlebar
+window.active.title.bg: flat solid
+window.active.title.bg.color: #000000
+window.active.title.separator.color: #1f1f1f
+window.active.label.bg: parentrelative
+window.active.label.text.color: #ffffff
+
+# Inactive titlebar
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #000000
+window.inactive.title.separator.color: #141414
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #777777
+
+# Window buttons (flat monochrome)
+window.active.button.unpressed.bg: flat solid
+window.active.button.unpressed.bg.color: #000000
+window.active.button.unpressed.image.color: #e5e5e5
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #1a1a1a
+window.active.button.hover.image.color: #ffffff
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #262626
+window.active.button.pressed.image.color: #ffffff
+window.active.button.disabled.bg: flat solid
+window.active.button.disabled.bg.color: #000000
+window.active.button.disabled.image.color: #333333
+
+window.inactive.button.unpressed.bg: flat solid
+window.inactive.button.unpressed.bg.color: #000000
+window.inactive.button.unpressed.image.color: #666666
+window.inactive.button.hover.bg: flat solid
+window.inactive.button.hover.bg.color: #141414
+window.inactive.button.hover.image.color: #aaaaaa
+window.inactive.button.pressed.bg: flat solid
+window.inactive.button.pressed.bg.color: #1f1f1f
+window.inactive.button.pressed.image.color: #ffffff
+
+# Menus
+menu.border.color: #2e2e2e
+menu.title.bg: flat solid
+menu.title.bg.color: #000000
+menu.title.text.color: #ffffff
+menu.items.bg: flat solid
+menu.items.bg.color: #000000
+menu.items.text.color: #e0e0e0
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #1a1a1a
+menu.items.active.text.color: #ffffff
+menu.items.disabled.text.color: #555555
+menu.separator.color: #222222
+menu.separator.width: 1
+menu.separator.padding.width: 6
+menu.separator.padding.height: 4
+
+# OSD
+osd.border.width: 1
+osd.border.color: #3a3a3a
+osd.bg: flat solid
+osd.bg.color: #000000
+osd.label.bg: flat solid
+osd.label.bg.color: #000000
+osd.label.text.color: #ffffff
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: #ffffff
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: #1a1a1a

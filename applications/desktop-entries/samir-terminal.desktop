@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Terminal
+Comment=Lightweight OLED Black Terminal
+Exec=lxterminal
+Icon=samir-terminal
+Terminal=false
+Categories=System;TerminalEmulator;

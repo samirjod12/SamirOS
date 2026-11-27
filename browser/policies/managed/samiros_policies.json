@@ -1,0 +1,14 @@
+{
+  "HighEfficiencyModeEnabled": true,
+  "BackgroundModeEnabled": false,
+  "HardwareAccelerationModeEnabled": true,
+  "DefaultNotificationsSetting": 2,
+  "HomepageLocation": "https://www.youtube.com",
+  "HomepageIsNewTabPage": false,
+  "MetricsReportingEnabled": false,
+  "SpellcheckEnabled": false,
+  "ExtensionInstallForcelist": [
+    "cjpalhdlnbpafiamejdnhcphjbkeiagm;https://clients2.google.com/service/update2/crx"
+  ],
+  "DnsOverHttpsMode": "automatic"
+}

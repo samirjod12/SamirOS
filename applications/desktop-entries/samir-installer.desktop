@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Installer
+Comment=Install SamirOS to Internal HDD or SSD
+Exec=/usr/local/bin/samir-installer
+Icon=samir-installer
+Terminal=false
+Categories=System;

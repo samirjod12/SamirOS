@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Monitor
+Comment=Real-Time RAM, CPU, Storage & Process Monitor
+Exec=/usr/local/bin/samir-monitor
+Icon=samir-monitor
+Terminal=false
+Categories=System;Monitor;

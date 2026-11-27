@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=SamirOS
+Description=SamirOS OLED Black Minimalist Boot Splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/samiros
+ScriptFile=/usr/share/plymouth/themes/samiros/samiros.script

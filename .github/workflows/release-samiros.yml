@@ -1,0 +1,74 @@
+name: Release SamirOS
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build_for_release:
+    uses: ./.github/workflows/build-samiros.yml
+
+  publish_release:
+    name: Create GitHub Release
+    needs: build_for_release
+    if: success()
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Download validated SamirOS.iso
+        uses: actions/download-artifact@fa0a91b85d4f404e442e009ca9579b32a5d1a1a7 # v4.1.8
+        with:
+          name: SamirOS-iso
+
+      - name: Download SamirOS-checksums.txt
+        uses: actions/download-artifact@fa0a91b85d4f404e442e009ca9579b32a5d1a1a7 # v4.1.8
+        with:
+          name: SamirOS-checksums
+
+      - name: Download SamirOS-build-logs.zip
+        uses: actions/download-artifact@fa0a91b85d4f404e442e009ca9579b32a5d1a1a7 # v4.1.8
+        with:
+          name: SamirOS-build-logs
+
+      - name: Verify ISO and checksums before release
+        run: |
+          test -s SamirOS.iso
+          test -s SamirOS-checksums.txt
+          sha256sum -c <(grep "SamirOS.iso" SamirOS-checksums.txt | head -n1)
+
+      - name: Generate release notes
+        run: |
+          source config/samiros.conf
+          {
+            echo "## SamirOS ${GITHUB_REF_NAME}"
+            echo ""
+            echo "- **Architecture**: ${SAMIROS_ARCH} (Legacy BIOS + UEFI)"
+            echo "- **Linux Kernel**: ${KERNEL_VERSION}-samiros"
+            echo "- **Userland Base**: Alpine Linux ${ALPINE_BRANCH} (musl + BusyBox + OpenRC)"
+            echo "- **Desktop**: Openbox + tint2 + jgmenu + SamirOS-Mono SVG icon theme"
+            echo "- **Browser**: Chromium with Sandy Bridge VA-API probe & 2 GB RAM policy"
+            echo "- **Target Hardware**: Intel Celeron 847 @ 1.10 GHz / 2 GB RAM / Intel HD Graphics (Sandy Bridge)"
+            echo ""
+            echo "### Checksums"
+            echo '```'
+            cat SamirOS-checksums.txt
+            echo '```'
+            echo ""
+            echo "> Note: Automated CI validates ISO integrity and QEMU virtual boot. Physical hardware validation on Intel Celeron 847 / Sandy Bridge must be verified manually via Live USB."
+          } > release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@c062e08bd532815e2082a85e87e30b3c33e3c534 # v2.2.1
+        with:
+          body_path: release-notes.md
+          files: |
+            SamirOS.iso
+            SamirOS-checksums.txt
+            SamirOS-build-logs.zip

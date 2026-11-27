@@ -1,0 +1,46 @@
+#!/bin/sh
+# SamirOS Desktop Autostart (Zero bloat, OLED black, fast launch)
+
+# Set pure OLED black wallpaper or user-configured wallpaper
+WALLPAPER_CONF="$HOME/.config/samiros/wallpaper"
+if [ -f "$WALLPAPER_CONF" ] && [ -s "$WALLPAPER_CONF" ]; then
+    WP="$(cat "$WALLPAPER_CONF")"
+    if [ "$WP" = "SOLID_OLED" ] || [ ! -f "$WP" ]; then
+        xsetroot -solid "#000000"
+    else
+        feh --bg-scale "$WP" 2>/dev/null || xsetroot -solid "#000000"
+    fi
+else
+    xsetroot -solid "#000000"
+fi
+
+# Apply saved display, keyboard, mouse, and power management settings
+[ -x "$HOME/.config/samiros/apply-settings.sh" ] && "$HOME/.config/samiros/apply-settings.sh" &
+
+# Start PipeWire / WirePlumber audio if not active via user session
+if command -v pipewire >/dev/null 2>&1 && ! pgrep -u "$USER" -x pipewire >/dev/null; then
+    pipewire &
+    sleep 0.2
+    wireplumber &
+    pipewire-pulse &
+fi
+
+# Start lightweight notification daemon
+dunst -config /etc/xdg/dunst/dunstrc &
+
+# Start OLED black taskbar & system tray
+tint2 -c /etc/xdg/tint2/tint2rc &
+
+# Start lightweight monochrome system tray indicators (Wi-Fi/Bluetooth/Battery/Volume/Brightness)
+/usr/local/bin/samir-tray &
+
+# Execute user-configured startup applications (~/.config/autostart/*.desktop)
+if [ -d "$HOME/.config/autostart" ]; then
+    for desktop_file in "$HOME/.config/autostart"/*.desktop; do
+        [ -f "$desktop_file" ] || continue
+        if ! grep -qi "^Hidden=true" "$desktop_file"; then
+            EXEC_CMD="$(grep -m1 '^Exec=' "$desktop_file" | sed 's/^Exec=//; s/ %[fFuU]//g')"
+            [ -n "$EXEC_CMD" ] && sh -c "$EXEC_CMD" &
+        fi
+    done
+fi

@@ -1,0 +1,7 @@
+#!/bin/sh
+# SamirOS Start Menu Trigger (invoked by bottom-left official SamirOS logo button)
+if pgrep -u "$USER" -x jgmenu >/dev/null 2>&1; then
+    pkill -u "$USER" -x jgmenu
+    exit 0
+fi
+exec jgmenu --config-file=/etc/xdg/jgmenu/jgmenurc

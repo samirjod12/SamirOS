@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Samir Browser
+Comment=Modern Web Browser Optimized for YouTube & Low RAM
+Exec=/usr/local/bin/samir-browser %U
+Icon=samir-browser
+Terminal=false
+Categories=Network;WebBrowser;

@@ -1,0 +1,66 @@
+# SamirOS Plymouth Boot Splash Script
+# Design: Pure OLED black (#000000), centered white logo, minimal loading bar, clean typography.
+
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+# Load official SamirOS white logo (preserves original proportions)
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo_w = logo.image.GetWidth();
+logo_h = logo.image.GetHeight();
+
+logo_x = (screen_w - logo_w) / 2;
+logo_y = (screen_h * 0.42) - (logo_h / 2);
+logo.sprite.SetPosition(logo_x, logo_y, 10);
+
+# "SamirOS" title beneath logo
+title.image = Image.Text("SamirOS", 1.0, 1.0, 1.0, 1.0, "DejaVu Sans 16");
+title.sprite = Sprite(title.image);
+title.sprite.SetPosition((screen_w - title.image.GetWidth()) / 2, logo_y + logo_h + 24, 10);
+
+# Minimal white hairline progress bar
+bar_w = 180;
+bar_h = 2;
+bar_x = (screen_w - bar_w) / 2;
+bar_y = logo_y + logo_h + 62;
+
+track_pix = Image("progress-track.png");
+track_img = track_pix.Scale(bar_w, bar_h);
+track.sprite = Sprite(track_img);
+track.sprite.SetPosition(bar_x, bar_y, 5);
+
+fill_pix = Image("progress-fill.png");
+fill.sprite = Sprite();
+fill.sprite.SetPosition(bar_x, bar_y, 6);
+
+# Subtle status message
+status.sprite = Sprite();
+
+fun set_status_text(txt) {
+    status.image = Image.Text(txt, 0.72, 0.72, 0.72, 1.0, "DejaVu Sans 10");
+    status.sprite.SetImage(status.image);
+    status.sprite.SetPosition((screen_w - status.image.GetWidth()) / 2, bar_y + 18, 10);
+}
+
+set_status_text("Starting SamirOS...");
+
+fun boot_progress_cb(duration, progress) {
+    if (progress < 0.04) progress = 0.04;
+    if (progress > 1.0) progress = 1.0;
+    w = Math.Int(bar_w * progress);
+    if (w < 2) w = 2;
+    fill.sprite.SetImage(fill_pix.Scale(w, bar_h));
+}
+
+fun message_cb(text) {
+    if (text != "") {
+        set_status_text(text);
+    }
+}
+
+Plymouth.SetBootProgressFunction(boot_progress_cb);
+Plymouth.SetMessageFunction(message_cb);

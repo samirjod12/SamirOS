@@ -1,0 +1,97 @@
+# SamirOS Alpine v3.21 Package Manifest
+# Every package is selected for low RAM footprint, Sandy Bridge support, and YouTube capability.
+
+# Core system & init
+alpine-base
+busybox
+busybox-openrc
+openrc
+eudev
+dbus
+dbus-openrc
+elogind
+polkit-elogind
+doas
+ca-certificates
+tzdata
+util-linux
+lsblk
+parted
+e2fsprogs
+dosfstools
+squashfs-tools
+grub
+grub-bios
+grub-efi
+efibootmgr
+zram-init
+nftables
+nftables-openrc
+chrony
+chrony-openrc
+
+# Hardware firmware & Intel Sandy Bridge graphics/media
+linux-firmware-i915
+linux-firmware-iwlwifi
+linux-firmware-atheros
+linux-firmware-rtlwifi
+linux-firmware-realtek
+linux-firmware-brcm
+mesa-dri-gallium
+mesa-egl
+mesa-gl
+libva
+libva-intel-driver
+libva-utils
+ffmpeg
+ffmpeg-libs
+
+# Xorg & minimal display manager
+xorg-server
+xf86-input-libinput
+xf86-video-intel
+xf86-video-vesa
+xf86-video-fbdev
+xinit
+xrandr
+xset
+xsetroot
+xinput
+setxkbmap
+lightdm
+lightdm-gtk-greeter
+
+# SamirOS Desktop (Openbox + tint2 + jgmenu + dunst)
+openbox
+tint2
+jgmenu
+dunst
+libnotify
+feh
+hsetroot
+font-dejavu
+font-noto
+
+# Networking & Bluetooth & Audio
+networkmanager
+networkmanager-wifi
+networkmanager-openrc
+wpa_supplicant
+bluez
+bluez-openrc
+pipewire
+wireplumber
+pipewire-pulse
+pipewire-alsa
+alsa-utils
+pavucontrol
+brightnessctl
+
+# Core Desktop Applications
+pcmanfm
+lxterminal
+chromium
+yad
+
+# Boot splash
+plymouth

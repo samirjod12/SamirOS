@@ -1,0 +1,61 @@
+#!/bin/sh
+# SamirOS Lightweight Monochrome System Tray Indicators
+# Uses yad --notification icons with SamiROS-Mono white outline SVG icons
+# Zero polling bloat (updates every 15s, 0 external network requests).
+
+ICON_DIR="/usr/share/icons/SamirOS-Mono/scalable/status"
+
+# Network tray icon
+(
+    while true; do
+        if nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q "wifi:connected"; then
+            echo "icon:${ICON_DIR}/network-wireless-signal-excellent.svg"
+            echo "tooltip:Wi-Fi Connected (Click for Network)"
+        elif nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q "ethernet:connected"; then
+            echo "icon:${ICON_DIR}/network-wired.svg"
+            echo "tooltip:Ethernet Connected (Click for Network)"
+        else
+            echo "icon:${ICON_DIR}/network-offline.svg"
+            echo "tooltip:Network Disconnected (Click to Configure)"
+        fi
+        sleep 15
+    done
+) | yad --notification --listen --command="/usr/local/bin/samir-network" &
+
+# Volume tray icon
+(
+    while true; do
+        MUTE="$(pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | awk '{print $2}')"
+        VOL="$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -oE '[0-9]+%' | head -n1)"
+        if [ "$MUTE" = "yes" ]; then
+            echo "icon:${ICON_DIR}/audio-volume-muted.svg"
+            echo "tooltip:Volume Muted"
+        else
+            echo "icon:${ICON_DIR}/audio-volume-high.svg"
+            echo "tooltip:Volume ${VOL:-100%}"
+        fi
+        sleep 10
+    done
+) | yad --notification --listen --command="/usr/local/bin/samir-settings --page audio" &
+
+# Battery tray icon (only displayed if a battery device exists in /sys/class/power_supply)
+if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
+    (
+        while true; do
+            BAT_DIR="$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n1)"
+            CAP="$(cat "${BAT_DIR}/capacity" 2>/dev/null || echo "?")"
+            STAT="$(cat "${BAT_DIR}/status" 2>/dev/null || echo "Unknown")"
+            if [ "$STAT" = "Charging" ]; then
+                echo "icon:${ICON_DIR}/battery-charging.svg"
+            elif [ "$CAP" != "?" ] && [ "$CAP" -le 20 ] 2>/dev/null; then
+                echo "icon:${ICON_DIR}/battery-low.svg"
+            else
+                echo "icon:${ICON_DIR}/battery-full.svg"
+            fi
+            echo "tooltip:Battery ${CAP}% (${STAT})"
+            sleep 30
+        done
+    ) | yad --notification --listen --command="/usr/local/bin/samir-settings --page power" &
+fi
+
+wait

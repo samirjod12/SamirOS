@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+build-logs/
+SamirOS.iso
+SamirOS-build-logs.zip
+SamirOS-checksums.txt
+release-notes.md

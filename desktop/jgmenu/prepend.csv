@@ -1,0 +1,18 @@
+Samir Files,pcmanfm,samir-files
+Samir Browser,/usr/local/bin/samir-browser,samir-browser
+Samir Terminal,lxterminal,samir-terminal
+^sep()
+Samir Settings,/usr/local/bin/samir-settings,samir-settings
+Samir Monitor,/usr/local/bin/samir-monitor,samir-monitor
+Samir Network,/usr/local/bin/samir-network,samir-network
+Samir Software,/usr/local/bin/samir-software,samir-software
+Samir Installer,/usr/local/bin/samir-installer,samir-installer
+About SamirOS,/usr/local/bin/samir-about,samir-about
+^sep()
+Power & Session,^checkout(power),samir-power
+
+^tag(power)
+Lock Screen,dm-tool lock,samir-lock
+Restart,doas /sbin/reboot,samir-restart
+Shutdown,doas /sbin/poweroff,samir-shutdown
+Power Options...,/usr/local/bin/samir-power,samir-power

@@ -1,0 +1,114 @@
+name: Build SamirOS ISO
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      iso_sha256:
+        description: "SHA256 checksum of SamirOS.iso"
+        value: ${{ jobs.build.outputs.iso_sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile Kernel, RootFS, Desktop & ISO
+    runs-on: ubuntu-24.04
+    outputs:
+      iso_sha256: ${{ steps.checksums.outputs.iso_sha256 }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Check available runner disk space
+        run: df -h
+
+      - name: Install Ubuntu build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libelf-dev libssl-dev libncurses-dev \
+            dwarves cpio xz-utils zstd squashfs-tools xorriso isolinux syslinux-common \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools imagemagick \
+            qemu-system-x86 ovmf curl ca-certificates python3 zip file
+
+      - name: Validate repository configuration
+        run: bash scripts/validate-config.sh
+
+      - name: Process branding & logo assets
+        run: bash scripts/build-branding.sh
+
+      - name: Cache Linux kernel tarball
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: build/kernel-src/linux-*.tar.xz
+          key: samiros-kernel-6.12.19-tarball
+
+      - name: Compile SamirOS Linux kernel
+        run: bash scripts/build-kernel.sh
+
+      - name: Build Alpine rootfs, desktop & native utilities
+        run: bash scripts/build-rootfs.sh
+
+      - name: Build BusyBox & Plymouth initramfs
+        run: bash scripts/build-initramfs.sh
+
+      - name: Generate hybrid BIOS + UEFI SamirOS.iso
+        run: bash scripts/build-iso.sh
+
+      - name: Validate ISO & rootfs contents
+        run: bash tests/validate-iso.sh
+
+      - name: Run QEMU boot test & capture real measurements
+        run: bash tests/test-qemu-boot.sh
+
+      - name: Package build logs & record checksums
+        id: checksums
+        run: |
+          zip -r SamirOS-build-logs.zip build-logs SamirOS-checksums.txt build/branding/status.env
+          ISO_SHA="$(awk '/SamirOS.iso/{print $1; exit}' SamirOS-checksums.txt)"
+          echo "iso_sha256=${ISO_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload SamirOS.iso artifact
+        uses: actions/upload-artifact@ea165f8d65b6e25b351d5094d6822d0f6fb0abcc # v4.6.2
+        with:
+          name: SamirOS-iso
+          path: SamirOS.iso
+          if-no-files-found: error
+
+      - name: Upload SamirOS-build-logs.zip artifact
+        uses: actions/upload-artifact@ea165f8d65b6e25b351d5094d6822d0f6fb0abcc # v4.6.2
+        with:
+          name: SamirOS-build-logs
+          path: SamirOS-build-logs.zip
+          if-no-files-found: error
+
+      - name: Upload SamirOS-checksums.txt artifact
+        uses: actions/upload-artifact@ea165f8d65b6e25b351d5094d6822d0f6fb0abcc # v4.6.2
+        with:
+          name: SamirOS-checksums
+          path: SamirOS-checksums.txt
+          if-no-files-found: error
+
+      - name: Write build summary
+        if: always()
+        run: |
+          source build/branding/status.env || true
+          {
+            echo "## SamirOS Automated Build Summary"
+            echo ""
+            echo "- **ISO File**: \`SamirOS.iso\` ($(du -h SamirOS.iso 2>/dev/null | cut -f1 || echo 'missing'))"
+            echo "- **SHA256**: \`$(awk '/SamirOS.iso/{print $1; exit}' SamirOS-checksums.txt 2>/dev/null || echo 'N/A')\`"
+            echo "- **Kernel**: \`$(cat build/boot/kernel.release 2>/dev/null || echo 'N/A')\`"
+            echo "- **Logo Placeholder Active**: \`${BRANDING_PLACEHOLDER_ACTIVE:-1}\`"
+            echo "- **Physical Hardware Tested**: No (CI runner tested in QEMU only; Intel Celeron 847 hardware validation must be performed via USB boot)"
+            echo ""
+            echo "### Real QEMU Telemetry"
+            echo '```'
+            cat build-logs/qemu-boot-report.txt 2>/dev/null || echo "No QEMU report available."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

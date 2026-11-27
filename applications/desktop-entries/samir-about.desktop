@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=About SamirOS
+Comment=System Information & Branding Status
+Exec=/usr/local/bin/samir-about
+Icon=samir-about
+Terminal=false
+Categories=System;

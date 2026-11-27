@@ -1,0 +1,6 @@
+{
+  "name": "SamirOS",
+  "description": "Ultra-lightweight x86_64 Linux distribution, desktop environment, native utilities, and automated ISO build pipeline targeting legacy hardware.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

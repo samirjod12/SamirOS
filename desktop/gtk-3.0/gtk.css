@@ -1,0 +1,75 @@
+/* SamirOS OLED Black Monochrome GTK3 Overrides */
+window, dialog, .background {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+headerbar, .titlebar {
+    background-color: #000000;
+    color: #ffffff;
+    border-bottom: 1px solid #242424;
+    box-shadow: none;
+}
+
+button {
+    background-image: none;
+    background-color: #0d0d0d;
+    color: #ffffff;
+    border: 1px solid #2e2e2e;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+button:hover {
+    background-color: #1a1a1a;
+    border-color: #525252;
+}
+
+button:active, button:checked {
+    background-color: #262626;
+    border-color: #ffffff;
+}
+
+entry, combobox, spinbutton {
+    background-color: #080808;
+    color: #ffffff;
+    border: 1px solid #2e2e2e;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+treeview.view, list, row {
+    background-color: #000000;
+    color: #e5e5e5;
+}
+
+treeview.view:selected, row:selected {
+    background-color: #1c1c1c;
+    color: #ffffff;
+}
+
+notebook > header {
+    background-color: #000000;
+    border-bottom: 1px solid #242424;
+}
+
+notebook > header > tabs > tab:checked {
+    border-bottom: 2px solid #ffffff;
+    color: #ffffff;
+}
+
+progressbar trough, scale trough {
+    background-color: #1a1a1a;
+    border: 1px solid #2e2e2e;
+    border-radius: 2px;
+}
+
+progressbar progress, scale highlight {
+    background-color: #ffffff;
+    border-radius: 2px;
+}
+
+scrollbar slider {
+    background-color: #2e2e2e;
+    border-radius: 2px;
+}

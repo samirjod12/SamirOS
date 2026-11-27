@@ -1,0 +1,31 @@
+[Icon Theme]
+Name=SamirOS-Mono
+Comment=Minimalist thin white outline monochrome icon theme for SamirOS OLED Desktop
+Inherits=hicolor
+Example=folder
+
+Directories=scalable/apps,scalable/status,scalable/places,scalable/actions
+
+[scalable/apps]
+Size=48
+MinSize=16
+MaxSize=256
+Type=Scalable
+
+[scalable/status]
+Size=24
+MinSize=16
+MaxSize=128
+Type=Scalable
+
+[scalable/places]
+Size=48
+MinSize=16
+MaxSize=256
+Type=Scalable
+
+[scalable/actions]
+Size=24
+MinSize=16
+MaxSize=128
+Type=Scalable
