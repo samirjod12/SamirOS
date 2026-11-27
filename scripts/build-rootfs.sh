@@ -151,7 +151,9 @@ sudo chroot "$ROOTFS" /bin/sh -c "
   addgroup -S input 2>/dev/null || true
   addgroup -S netdev 2>/dev/null || true
   addgroup -S plugdev 2>/dev/null || true
-  adduser -D -s /bin/ash -G wheel ${SAMIROS_USER}
+  addgroup ${SAMIROS_USER} 2>/dev/null || true
+  adduser -D -s /bin/ash -G ${SAMIROS_USER} ${SAMIROS_USER}
+  adduser ${SAMIROS_USER} wheel
   adduser ${SAMIROS_USER} audio
   adduser ${SAMIROS_USER} video
   adduser ${SAMIROS_USER} input
@@ -180,23 +182,15 @@ EOF
 
 # Enable essential OpenRC services only (minimal background services)
 sudo chroot "$ROOTFS" /bin/sh -c "
-  rc-update add devfs sysinit
-  rc-update add dmesg sysinit
-  rc-update add mdev sysinit 2>/dev/null || true
-  rc-update add udev sysinit
-  rc-update add udev-trigger sysinit
-  rc-update add hostname boot
-  rc-update add bootmisc boot
-  rc-update add sysctl boot
-  rc-update add zram-init boot
-  rc-update add dbus default
-  rc-update add elogind default
-  rc-update add networkmanager default
-  rc-update add bluetooth default
-  rc-update add nftables default
-  rc-update add chronyd default
-  rc-update add lightdm default
-  rc-update add local default
+  for svc in devfs dmesg mdev udev udev-trigger; do
+    [ -x /etc/init.d/\$svc ] && rc-update add \$svc sysinit
+  done
+  for svc in hostname bootmisc sysctl zram-init; do
+    [ -x /etc/init.d/\$svc ] && rc-update add \$svc boot
+  done
+  for svc in dbus elogind networkmanager bluetooth nftables chronyd lightdm local; do
+    [ -x /etc/init.d/\$svc ] && rc-update add \$svc default
+  done
 "
 
 # CI QEMU boot probe (inactive unless samiros.ci_probe=1 is passed on kernel cmdline)

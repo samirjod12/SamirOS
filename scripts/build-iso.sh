@@ -20,8 +20,8 @@ done
 echo "Generating hybrid BIOS + UEFI bootable SamirOS.iso..."
 grub-mkrescue \
   --output=SamirOS.iso \
-  --volid="$SAMIROS_ISO_LABEL" \
   "$ISO_ROOT" \
+  -- -volid "$SAMIROS_ISO_LABEL" \
   2>&1 | tee build-logs/iso-build.log
 
 if [[ ! -s SamirOS.iso ]]; then
