@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Search & Apps
+Comment=Search and launch applications
+Exec=/usr/local/bin/samir-menu
+Icon=samir-search
+Terminal=false
+Categories=System;

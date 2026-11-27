@@ -20,6 +20,8 @@ doas
 ca-certificates
 tzdata
 util-linux
+util-linux-misc
+blkid
 lsblk
 parted
 e2fsprogs

@@ -90,6 +90,7 @@ EOF
 
 echo "$TARGET_HOST" > "$MNT/etc/hostname"
 rm -f "$MNT/etc/local.d/samiros-ci-probe.start"
+touch "$MNT/.samiros-root-${ROOT_UUID}"
 
 echo "[6/7] Configuring user account & bootloader..."
 if [ "$TARGET_USER" != "samir" ]; then
@@ -139,7 +140,7 @@ cat > "$MNT/boot/grub/grub.cfg" <<EOF
 set timeout=3
 set default=0
 menuentry "SamirOS" {
-    linux /boot/vmlinuz-samiros root=UUID=${ROOT_UUID} rw quiet splash i915.enable_fbc=1 i915.enable_psr=0 zswap.enabled=1
+    linux /boot/vmlinuz-samiros root=UUID=${ROOT_UUID} rw quiet loglevel=3 i915.enable_fbc=1 i915.enable_psr=0 zswap.enabled=1
     initrd /boot/initramfs-samiros.img
 }
 menuentry "SamirOS Recovery" {

@@ -69,6 +69,7 @@ sudo chroot "$ROOTFS" depmod "$KREL"
 echo "Installing SamirOS configs, desktop environment, icons, branding, and browser policies..."
 sudo install -m 0755 applications/bin/samir-menu "$ROOTFS/usr/local/bin/samir-menu"
 sudo install -m 0755 applications/bin/samir-tray "$ROOTFS/usr/local/bin/samir-tray"
+sudo install -m 0755 applications/bin/samir-action-icon "$ROOTFS/usr/local/bin/samir-action-icon"
 sudo install -m 0755 browser/samir-browser.sh "$ROOTFS/usr/local/bin/samir-browser"
 sudo install -m 0755 browser/check-vaapi.sh "$ROOTFS/usr/local/bin/samir-check-vaapi"
 sudo install -m 0755 installer/install-samiros.sh "$ROOTFS/usr/local/bin/samir-installer-backend"
@@ -258,8 +259,14 @@ start() {
 EOF
 sudo chmod +x "$ROOTFS/etc/init.d/samiros-plymouth-quit"
 
+sudo mkdir -p "$ROOTFS/etc/udev/rules.d"
+sudo tee "$ROOTFS/etc/udev/rules.d/99-samiros-vbox.rules" >/dev/null <<'EOF'
+KERNEL=="vboxguest", MODE="0666"
+KERNEL=="vboxuser", MODE="0666"
+EOF
+
 sudo tee "$ROOTFS/etc/conf.d/lightdm" >/dev/null <<'EOF'
-rc_need="dbus elogind udev udev-settle samiros-plymouth-quit"
+rc_need="dbus elogind udev udev-settle"
 EOF
 
 # Enable essential OpenRC services (hardware udev, audio/net/vbox, minimal background)

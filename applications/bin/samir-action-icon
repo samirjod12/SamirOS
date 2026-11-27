@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "/usr/share/icons/SamirOS-Mono/scalable/status/preferences-system-notifications.svg"
+echo "Quick Settings & Power"

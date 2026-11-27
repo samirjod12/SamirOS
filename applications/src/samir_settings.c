@@ -39,7 +39,7 @@ static void save_apply_script(const char *res, const char *kbd, double mouse_acc
             fprintf(f, "OUT=$(xrandr | awk '/ connected/{print $1; exit}'); [ -n \"$OUT\" ] && xrandr --output \"$OUT\" --mode %s 2>/dev/null || true\n", res);
         if (kbd && kbd[0])
             fprintf(f, "setxkbmap %s 2>/dev/null || true\n", kbd);
-        fprintf(f, "xset m %.1f 4 2>/dev/null || true\n", mouse_accel);
+        fprintf(f, "xset m %.0f/1 0 2>/dev/null || true\n", mouse_accel);
         if (dpms_sec && atoi(dpms_sec) > 0)
             fprintf(f, "xset s %s; xset dpms %s %s %s 2>/dev/null || true\n", dpms_sec, dpms_sec, dpms_sec, dpms_sec);
         else
@@ -71,7 +71,7 @@ static void on_apply_clicked(GtkButton *btn, gpointer user_data) {
         snprintf(cmd, sizeof(cmd), "setxkbmap %s 2>/dev/null || true", kbd);
         samir_run_cmd(cmd, NULL, 0);
     }
-    snprintf(cmd, sizeof(cmd), "xset m %.1f 4 2>/dev/null || true", mouse);
+    snprintf(cmd, sizeof(cmd), "xset m %.0f/1 0 2>/dev/null || true", mouse);
     samir_run_cmd(cmd, NULL, 0);
 
     snprintf(cmd, sizeof(cmd), "pactl set-sink-volume @DEFAULT_SINK@ %d%% 2>/dev/null || amixer set Master %d%% 2>/dev/null || true", vol, vol);
@@ -160,8 +160,8 @@ int main(int argc, char *argv[]) {
     for (int i = 0; kbds[i]; i++) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.kbd_combo), kbds[i]);
     gtk_combo_box_set_active(GTK_COMBO_BOX(app.kbd_combo), 0);
 
-    app.mouse_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 1.0, 6.0, 0.5);
-    gtk_range_set_value(GTK_RANGE(app.mouse_scale), 2.0);
+    app.mouse_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 1.0, 5.0, 1.0);
+    gtk_range_set_value(GTK_RANGE(app.mouse_scale), 1.0);
     gtk_widget_set_hexpand(app.mouse_scale, TRUE);
 
     app.wp_entry = gtk_entry_new();

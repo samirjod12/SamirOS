@@ -4,8 +4,9 @@
 export XCURSOR_THEME=Adwaita
 export XCURSOR_SIZE=24
 
-# Ensure crisp mouse pointer is immediately visible on root window
+# Ensure crisp mouse pointer is immediately visible with smooth 1:1 motion
 xsetroot -cursor_name left_ptr
+xset m 1/1 0 2>/dev/null || true
 
 # Set SamirOS 1080p landscape wallpaper or user-configured wallpaper
 DEFAULT_WP="/usr/share/samiros/branding/wallpaper.jpg"
@@ -30,7 +31,8 @@ fi
 # Ensure Wi-Fi & Bluetooth radios are not soft-blocked
 rfkill unblock all 2>/dev/null || true
 
-# VirtualBox Guest Additions X11 services (seamless mouse, auto-resize, clipboard, drag-and-drop)
+# VirtualBox Guest Additions X11 services (seamless mouse integration, auto-resize, clipboard)
+command -v VBoxDRMClient >/dev/null 2>&1 && VBoxDRMClient &
 if command -v VBoxClient-all >/dev/null 2>&1; then
     VBoxClient-all 2>/dev/null || true
 elif command -v VBoxClient >/dev/null 2>&1; then
