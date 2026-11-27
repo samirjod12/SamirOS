@@ -5,9 +5,12 @@ source config/samiros.conf
 ROOTFS="build/rootfs"
 mkdir -p "$ROOTFS" build/iso-root/live build/apk-cache
 
-echo "Fetching Alpine v${ALPINE_BRANCH#v} minirootfs (${ALPINE_MINIROOTFS_VERSION})..."
-MINI_TAR="build/alpine-minirootfs-${ALPINE_MINIROOTFS_VERSION}-x86_64.tar.gz"
-MINI_URL="${ALPINE_MIRROR}/${ALPINE_BRANCH}/releases/x86_64/alpine-minirootfs-${ALPINE_MINIROOTFS_VERSION}-x86_64.tar.gz"
+echo "Fetching Alpine ${ALPINE_BRANCH} minirootfs..."
+LATEST_FILE="$(curl -fsSL "${ALPINE_MIRROR}/${ALPINE_BRANCH}/releases/x86_64/latest-releases.yaml" \
+  | awk '/file: alpine-minirootfs-.*-x86_64\.tar\.gz/{print $2; exit}' || true)"
+MINI_FILE="${LATEST_FILE:-alpine-minirootfs-${ALPINE_MINIROOTFS_VERSION}-x86_64.tar.gz}"
+MINI_TAR="build/${MINI_FILE}"
+MINI_URL="${ALPINE_MIRROR}/${ALPINE_BRANCH}/releases/x86_64/${MINI_FILE}"
 if [[ ! -f "$MINI_TAR" ]]; then
   curl -fL --retry 3 -o "$MINI_TAR" "$MINI_URL"
   curl -fL --retry 3 -o "${MINI_TAR}.sha256" "${MINI_URL}.sha256"

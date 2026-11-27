@@ -1,5 +1,5 @@
 # SamirOS Alpine v3.21 Package Manifest
-# Every package is selected for low RAM footprint, Sandy Bridge support, and YouTube capability.
+# Verified against Alpine v3.21 main + community APKINDEX.
 
 # Core system & init
 alpine-base
@@ -7,9 +7,12 @@ busybox
 busybox-openrc
 openrc
 eudev
+eudev-openrc
+udev-init-scripts-openrc
 dbus
 dbus-openrc
 elogind
+elogind-openrc
 polkit-elogind
 doas
 ca-certificates
@@ -25,6 +28,7 @@ grub-bios
 grub-efi
 efibootmgr
 zram-init
+zram-init-openrc
 nftables
 nftables-openrc
 chrony
@@ -32,9 +36,15 @@ chrony-openrc
 
 # Hardware firmware & Intel Sandy Bridge graphics/media
 linux-firmware-i915
-linux-firmware-iwlwifi
-linux-firmware-atheros
+linux-firmware-intel
+linux-firmware-ath10k
+linux-firmware-ath9k_htc
+linux-firmware-qca
+linux-firmware-ar3k
 linux-firmware-rtlwifi
+linux-firmware-rtw88
+linux-firmware-rtl_bt
+linux-firmware-rtl_nic
 linux-firmware-realtek
 linux-firmware-brcm
 mesa-dri-gallium
@@ -59,6 +69,7 @@ xsetroot
 xinput
 setxkbmap
 lightdm
+lightdm-openrc
 lightdm-gtk-greeter
 
 # SamirOS Desktop (Openbox + tint2 + jgmenu + dunst)
@@ -68,7 +79,6 @@ jgmenu
 dunst
 libnotify
 feh
-hsetroot
 font-dejavu
 font-noto
 
@@ -95,3 +105,4 @@ yad
 
 # Boot splash
 plymouth
+plymouth-drm
