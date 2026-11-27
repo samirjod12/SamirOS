@@ -10,10 +10,10 @@ mkdir -p "$INITRAMFS_DIR"/{bin,sbin,etc,proc,sys,dev,run,mnt,newroot,lib/modules
 
 # Copy BusyBox & blkid from Alpine rootfs
 sudo cp -a "$ROOTFS/bin/busybox" "$INITRAMFS_DIR/bin/busybox"
-sudo cp -a "$ROOTFS/lib/ld-musl-x86_64.so.1" "$INITRAMFS_DIR/lib/"
+sudo cp -a "$ROOTFS/lib/"*musl* "$INITRAMFS_DIR/lib/"
 sudo cp -a "$ROOTFS/sbin/blkid" "$INITRAMFS_DIR/sbin/blkid" 2>/dev/null || true
-sudo cp -a "$ROOTFS/lib/libblkid.so"* "$INITRAMFS_DIR/lib/" 2>/dev/null || true
-sudo cp -a "$ROOTFS/usr/lib/libblkid.so"* "$INITRAMFS_DIR/lib/" 2>/dev/null || true
+sudo cp -a "$ROOTFS/lib/libblkid.so"* "$ROOTFS/lib/libuuid.so"* "$ROOTFS/lib/libeconf.so"* "$INITRAMFS_DIR/lib/" 2>/dev/null || true
+sudo cp -a "$ROOTFS/usr/lib/libblkid.so"* "$ROOTFS/usr/lib/libuuid.so"* "$ROOTFS/usr/lib/libeconf.so"* "$INITRAMFS_DIR/lib/" 2>/dev/null || true
 
 # Create BusyBox applets
 sudo chroot "$INITRAMFS_DIR" /bin/busybox --install -s /bin || true

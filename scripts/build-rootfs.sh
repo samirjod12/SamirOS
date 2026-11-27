@@ -146,6 +146,9 @@ EOF
 
 sudo chroot "$ROOTFS" /bin/sh -c "
   addgroup -S wheel 2>/dev/null || true
+  addgroup -S audio 2>/dev/null || true
+  addgroup -S video 2>/dev/null || true
+  addgroup -S input 2>/dev/null || true
   addgroup -S netdev 2>/dev/null || true
   addgroup -S plugdev 2>/dev/null || true
   adduser -D -s /bin/ash -G wheel ${SAMIROS_USER}
@@ -230,9 +233,9 @@ sudo sed -i 's/^#ttyS0/ttyS0/' "$ROOTFS/etc/inittab" 2>/dev/null || true
 cleanup_mounts
 trap - EXIT
 
-echo "Packing rootfs.squashfs (${SQUASHFS_COMP})..."
+echo "Cleaning package cache and packing rootfs.squashfs (${SQUASHFS_COMP})..."
+sudo rm -rf "$ROOTFS/var/cache/apk/"* "$ROOTFS/tmp/"*
 sudo mksquashfs "$ROOTFS" build/iso-root/live/rootfs.squashfs \
-  -comp "$SQUASHFS_COMP" -Xcompression-level "$SQUASHFS_COMP_LEVEL" -noappend -wildcards \
-  -e "var/cache/apk/*" "tmp/*"
+  -comp "$SQUASHFS_COMP" -Xcompression-level "$SQUASHFS_COMP_LEVEL" -noappend
 
 echo "Rootfs built: $(du -h build/iso-root/live/rootfs.squashfs | cut -f1)"

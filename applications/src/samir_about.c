@@ -19,7 +19,7 @@ int main(int argc, char *argv[]) {
         gtk_box_pack_start(GTK_BOX(vbox), img, FALSE, FALSE, 4);
     }
 
-    char rel[512], kern[256], cpu[256], mem[256], info[1400];
+    char rel[512], kern[256], cpu[256], mem[256], info[2048];
     samir_run_cmd("cat /etc/samiros-release 2>/dev/null || echo 'SamirOS'", rel, sizeof(rel));
     samir_run_cmd("uname -srm", kern, sizeof(kern));
     samir_run_cmd("awk -F: '/model name/{print $2; exit}' /proc/cpuinfo", cpu, sizeof(cpu));

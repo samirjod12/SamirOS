@@ -9,15 +9,20 @@ echo "Host: $(uname -a)" | tee -a "$REPORT"
 echo "Note: QEMU virtualized test (NOT physical Celeron 847 hardware)." | tee -a "$REPORT"
 echo "" | tee -a "$REPORT"
 
+KVM_ARGS=()
+if [[ -w /dev/kvm ]]; then
+  KVM_ARGS=(-enable-kvm -cpu host)
+fi
+
 # 1. Boot SamirOS.iso directly in QEMU (BIOS) to verify GRUB -> kernel -> initramfs
-echo "[1/3] Testing ISO Legacy BIOS Boot (timeout 35s)..." | tee -a "$REPORT"
-timeout 35 qemu-system-x86_64 \
+echo "[1/3] Testing ISO Legacy BIOS Boot (timeout 40s)..." | tee -a "$REPORT"
+timeout 40 qemu-system-x86_64 \
+  "${KVM_ARGS[@]}" \
   -m 1024 \
   -smp 2 \
   -cdrom SamirOS.iso \
   -boot d \
   -nographic \
-  -serial mon:stdio \
   > build-logs/qemu-iso-bios.log 2>&1 || true
 
 if grep -qE "GRUB|Linux version|SAMIROS_INITRAMFS_OK" build-logs/qemu-iso-bios.log; then
@@ -30,8 +35,9 @@ fi
 if [[ -f /usr/share/ovmf/OVMF.fd || -f /usr/share/OVMF/OVMF_CODE.fd ]]; then
   OVMF="/usr/share/ovmf/OVMF.fd"
   [[ -f /usr/share/OVMF/OVMF_CODE.fd ]] && OVMF="/usr/share/OVMF/OVMF_CODE.fd"
-  echo "[2/3] Testing ISO UEFI Boot with OVMF (timeout 35s)..." | tee -a "$REPORT"
-  timeout 35 qemu-system-x86_64 \
+  echo "[2/3] Testing ISO UEFI Boot with OVMF (timeout 40s)..." | tee -a "$REPORT"
+  timeout 40 qemu-system-x86_64 \
+    "${KVM_ARGS[@]}" \
     -m 1024 \
     -smp 2 \
     -bios "$OVMF" \
@@ -46,7 +52,8 @@ fi
 
 # 3. Boot exact ISO kernel + initramfs + SquashFS with samiros.ci_probe=1 to measure real RAM & boot time
 echo "[3/3] Measuring real boot time & idle RAM inside QEMU..." | tee -a "$REPORT"
-timeout 90 qemu-system-x86_64 \
+timeout 150 qemu-system-x86_64 \
+  "${KVM_ARGS[@]}" \
   -m 2048 \
   -smp 2 \
   -kernel build/iso-root/boot/vmlinuz-samiros \

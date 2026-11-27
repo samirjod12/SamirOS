@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS ?= -O2 -Wall -Wextra -std=c11 $(shell pkg-config --cflags gtk+-3.0)
+CFLAGS ?= -O2 -Wall -Wextra -std=gnu11 -D_POSIX_C_SOURCE=200809L $(shell pkg-config --cflags gtk+-3.0)
 LDFLAGS ?= $(shell pkg-config --libs gtk+-3.0)
 
 TARGETS = samir-settings samir-monitor samir-network samir-software samir-installer samir-power samir-about

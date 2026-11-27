@@ -20,7 +20,7 @@ typedef struct {
 
 static void save_apply_script(const char *res, const char *kbd, double mouse_accel, const char *dpms_sec, const char *wp) {
     const char *home = g_get_home_dir();
-    char dir[512], path[512];
+    char dir[512], path[1024];
     snprintf(dir, sizeof(dir), "%s/.config/samiros", home);
     g_mkdir_with_parents(dir, 0755);
 
