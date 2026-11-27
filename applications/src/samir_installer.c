@@ -7,17 +7,24 @@ typedef struct {
     GtkWidget *pass_entry;
     GtkWidget *host_entry;
     GtkWidget *log_view;
+    GtkWidget *reboot_btn;
 } InstallerApp;
 
 static void populate_disks(GtkComboBoxText *combo) {
     char out[2048];
-    samir_run_cmd("lsblk -dnpo NAME,SIZE,MODEL | grep -v loop", out, sizeof(out));
+    samir_run_cmd("lsblk -dnpo NAME,SIZE,MODEL,TYPE | awk '$NF==\"disk\"{ $NF=\"\"; print }'", out, sizeof(out));
     char *line = strtok(out, "\n");
     while (line) {
         gtk_combo_box_text_append_text(combo, line);
         line = strtok(NULL, "\n");
     }
     gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
+}
+
+static void on_reboot_clicked(GtkButton *btn, gpointer data) {
+    (void)btn;
+    (void)data;
+    samir_run_cmd("doas sh -c 'eject /dev/sr0 2>/dev/null || true; /sbin/reboot'", NULL, 0);
 }
 
 static void on_install_clicked(GtkButton *btn, gpointer data) {
@@ -29,7 +36,6 @@ static void on_install_clicked(GtkButton *btn, gpointer data) {
     char disk[128] = {0};
     sscanf(disk_line, "%127s", disk);
 
-    /* Explicit destructive warning dialog before formatting/partitioning */
     GtkWidget *dlg = gtk_message_dialog_new(
         GTK_WINDOW(app->win),
         GTK_DIALOG_MODAL,
@@ -46,14 +52,27 @@ static void on_install_clicked(GtkButton *btn, gpointer data) {
     const char *pass = gtk_entry_get_text(GTK_ENTRY(app->pass_entry));
     const char *host = gtk_entry_get_text(GTK_ENTRY(app->host_entry));
 
-    char cmd[1024], out[8192];
+    char cmd[1024], out[16384];
     snprintf(cmd, sizeof(cmd),
              "doas /usr/local/bin/samir-installer-backend '%s' '%s' '%s' '%s' 2>&1",
              disk, user[0] ? user : "samir", pass[0] ? pass : "samiros", host[0] ? host : "samiros");
     samir_run_cmd(cmd, out, sizeof(out));
 
     GtkTextBuffer *buf = gtk_text_view_get_buffer(GTK_TEXT_VIEW(app->log_view));
-    gtk_text_buffer_set_text(buf, out[0] ? out : "Installer finished.", -1);
+    gtk_text_buffer_set_text(buf, out[0] ? out : "Installer produced no output.", -1);
+
+    if (strstr(out, "SAMIROS_INSTALL_COMPLETE") != NULL) {
+        gtk_widget_set_sensitive(app->reboot_btn, TRUE);
+        GtkWidget *done = gtk_message_dialog_new(
+            GTK_WINDOW(app->win),
+            GTK_DIALOG_MODAL,
+            GTK_MESSAGE_INFO,
+            GTK_BUTTONS_OK,
+            "SamirOS installation succeeded!\n\nPlease remove the SamirOS ISO from your VirtualBox/VMware optical drive (or unplug the USB pendrive), then click 'Reboot Now'."
+        );
+        gtk_dialog_run(GTK_DIALOG(done));
+        gtk_widget_destroy(done);
+    }
 }
 
 int main(int argc, char *argv[]) {
@@ -63,7 +82,7 @@ int main(int argc, char *argv[]) {
     InstallerApp app = {0};
     app.win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(app.win), "Samir Installer");
-    gtk_window_set_default_size(GTK_WINDOW(app.win), 600, 440);
+    gtk_window_set_default_size(GTK_WINDOW(app.win), 620, 480);
     g_signal_connect(app.win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
@@ -103,9 +122,17 @@ int main(int argc, char *argv[]) {
     gtk_grid_attach(GTK_GRID(grid), gtk_label_new("Hostname"), 0, 3, 1, 1);
     gtk_grid_attach(GTK_GRID(grid), app.host_entry, 1, 3, 1, 1);
 
+    GtkWidget *btn_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     GtkWidget *inst_btn = gtk_button_new_with_label("Format Drive & Install SamirOS");
     gtk_style_context_add_class(gtk_widget_get_style_context(inst_btn), "danger");
+    app.reboot_btn = gtk_button_new_with_label("Remove ISO / USB & Reboot Now");
+    gtk_widget_set_sensitive(app.reboot_btn, FALSE);
+
     g_signal_connect(inst_btn, "clicked", G_CALLBACK(on_install_clicked), &app);
+    g_signal_connect(app.reboot_btn, "clicked", G_CALLBACK(on_reboot_clicked), NULL);
+
+    gtk_box_pack_start(GTK_BOX(btn_row), inst_btn, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(btn_row), app.reboot_btn, FALSE, FALSE, 0);
 
     app.log_view = gtk_text_view_new();
     gtk_text_view_set_editable(GTK_TEXT_VIEW(app.log_view), FALSE);
@@ -114,7 +141,7 @@ int main(int argc, char *argv[]) {
     gtk_container_add(GTK_CONTAINER(scr), app.log_view);
 
     gtk_box_pack_start(GTK_BOX(vbox), grid, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(vbox), inst_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), btn_row, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vbox), scr, TRUE, TRUE, 0);
 
     gtk_widget_show_all(app.win);

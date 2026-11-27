@@ -42,11 +42,11 @@ jobs:
       - name: Process branding & logo assets
         run: bash scripts/build-branding.sh
 
-      - name: Cache Linux kernel tarball
+      - name: Cache Linux kernel source tarball
         uses: actions/cache@v4
         with:
           path: build/kernel-src/linux-*.tar.xz
-          key: samiros-kernel-6.12.19-tarball
+          key: samiros-kernel-src-6.12.19
 
       - name: Compile SamirOS Linux kernel
         run: bash scripts/build-kernel.sh

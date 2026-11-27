@@ -1,5 +1,5 @@
 #!/bin/sh
-# SamirOS Live & Persistent Initramfs Init Script
+# SamirOS Initramfs Init Script (Supports Installed HDD/SSD root=UUID=... AND Live ISO/USB)
 
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
 
@@ -12,6 +12,7 @@ mount -t tmpfs tmpfs /run
 
 # Parse kernel command line parameters
 CMDLINE="$(cat /proc/cmdline)"
+ROOT_ARG=""
 PERSIST=0
 RECOVERY=0
 CI_PROBE=0
@@ -19,6 +20,7 @@ SPLASH=0
 
 for arg in $CMDLINE; do
     case "$arg" in
+        root=*) ROOT_ARG="${arg#root=}" ;;
         samiros.persist=1) PERSIST=1 ;;
         samiros.recovery=1) RECOVERY=1 ;;
         samiros.ci_probe=1) CI_PROBE=1 ;;
@@ -26,11 +28,11 @@ for arg in $CMDLINE; do
     esac
 done
 
-# Populate device nodes and load essential live-media modules
+# Populate device nodes and load essential storage/input/USB modules
 echo /sbin/mdev > /proc/sys/kernel/hotplug
 mdev -s
 
-for mod in loop squashfs overlay isofs vfat ext4 usb-storage uas sr_mod sd_mod ahci nvme virtio_blk; do
+for mod in loop squashfs overlay isofs vfat ext4 usb-storage uas sr_mod sd_mod ahci nvme virtio_blk evdev psmouse atkbd usbhid; do
     modprobe "$mod" 2>/dev/null || true
 done
 
@@ -42,7 +44,47 @@ if [ "$SPLASH" -eq 1 ] && [ "$RECOVERY" -eq 0 ] && [ "$CI_PROBE" -eq 0 ] && [ -x
     /bin/plymouth display-message --text="Starting SamirOS..." 2>/dev/null || true
 fi
 
-# Wait up to 15 seconds for live media (USB/ISO) containing /live/rootfs.squashfs
+# Case 1: Installed HDD/SSD Boot (root=UUID=... or root=/dev/...)
+if [ -n "$ROOT_ARG" ] && [ "$ROOT_ARG" != "LABEL=SAMIROS_LIVE" ]; then
+    ROOT_DEV=""
+    TRIES=0
+    while [ "$TRIES" -lt 15 ]; do
+        mdev -s
+        case "$ROOT_ARG" in
+            UUID=*)
+                UUID_VAL="${ROOT_ARG#UUID=}"
+                ROOT_DEV="$(blkid -U "$UUID_VAL" 2>/dev/null || blkid | awk -v u="$UUID_VAL" '$0 ~ u {sub(/:/, "", $1); print $1; exit}' || true)"
+                ;;
+            LABEL=*)
+                LBL_VAL="${ROOT_ARG#LABEL=}"
+                ROOT_DEV="$(blkid -L "$LBL_VAL" 2>/dev/null || true)"
+                ;;
+            /dev/*)
+                [ -b "$ROOT_ARG" ] && ROOT_DEV="$ROOT_ARG"
+                ;;
+        esac
+        if [ -n "$ROOT_DEV" ] && [ -b "$ROOT_DEV" ]; then
+            break
+        fi
+        TRIES=$((TRIES + 1))
+        sleep 1
+    done
+
+    if [ -n "$ROOT_DEV" ] && mount -o rw "$ROOT_DEV" /newroot; then
+        echo "SAMIROS_INITRAMFS_INSTALLED_OK: $ROOT_DEV"
+        mkdir -p /newroot/run
+        mount --move /run /newroot/run 2>/dev/null || true
+        if [ "$RECOVERY" -eq 1 ]; then
+            exec switch_root /newroot /bin/sh
+        fi
+        exec switch_root /newroot /sbin/init
+    fi
+
+    echo "SAMIROS_ERROR: Could not mount installed root '$ROOT_ARG'."
+    exec /bin/sh
+fi
+
+# Case 2: Live ISO / USB Boot (/live/rootfs.squashfs + OverlayFS)
 LIVE_DEV=""
 TRIES=0
 while [ "$TRIES" -lt 15 ]; do
@@ -74,7 +116,6 @@ if ! mount -t squashfs -o loop,ro /mnt/media/live/rootfs.squashfs /mnt/ro; then
     exec /bin/sh
 fi
 
-# Configure OverlayFS writable layer (Persistent partition or volatile tmpfs)
 PERSIST_ACTIVE=0
 if [ "$PERSIST" -eq 1 ]; then
     PERSIST_DEV="$(blkid -L SAMIROS_PERSIST 2>/dev/null || true)"
@@ -96,7 +137,6 @@ mount -t overlay overlay \
     -o "lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work" \
     /newroot
 
-# Move live media & run directory into /newroot
 mkdir -p /newroot/mnt/live-media /newroot/run
 mount --move /mnt/media /newroot/mnt/live-media
 mount --move /run /newroot/run

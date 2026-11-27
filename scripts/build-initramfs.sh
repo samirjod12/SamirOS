@@ -25,12 +25,33 @@ sudo ln -sf /bin/busybox "$INITRAMFS_DIR/sbin/modprobe"
 sudo ln -sf /bin/busybox "$INITRAMFS_DIR/sbin/switch_root"
 
 # Copy Plymouth binary & OLED theme into initramfs when available in rootfs
+PLYD_SRC=""
 if [[ -x "$ROOTFS/sbin/plymouthd" ]]; then
-  sudo mkdir -p "$INITRAMFS_DIR/usr/sbin" "$INITRAMFS_DIR/usr/lib/plymouth/renderers" \
+  PLYD_SRC="/sbin/plymouthd"
+elif [[ -x "$ROOTFS/usr/sbin/plymouthd" ]]; then
+  PLYD_SRC="/usr/sbin/plymouthd"
+fi
+
+if [[ -n "$PLYD_SRC" ]]; then
+  sudo mkdir -p "$INITRAMFS_DIR/sbin" "$INITRAMFS_DIR/usr/sbin" "$INITRAMFS_DIR/bin" \
+    "$INITRAMFS_DIR/usr/bin" "$INITRAMFS_DIR/lib" "$INITRAMFS_DIR/usr/lib/plymouth/renderers" \
     "$INITRAMFS_DIR/usr/share/plymouth/themes/samiros" "$INITRAMFS_DIR/etc/plymouth"
-  sudo cp -a "$ROOTFS/sbin/plymouthd" "$INITRAMFS_DIR/sbin/"
-  sudo cp -a "$ROOTFS/bin/plymouth" "$INITRAMFS_DIR/bin/"
-  sudo cp -a "$ROOTFS/usr/lib/libply"* "$INITRAMFS_DIR/lib/" 2>/dev/null || true
+  sudo cp -a "$ROOTFS${PLYD_SRC}" "$INITRAMFS_DIR${PLYD_SRC}"
+  sudo ln -sf "$PLYD_SRC" "$INITRAMFS_DIR/sbin/plymouthd" 2>/dev/null || true
+  if [[ -x "$ROOTFS/bin/plymouth" ]]; then
+    sudo cp -a "$ROOTFS/bin/plymouth" "$INITRAMFS_DIR/bin/plymouth"
+  elif [[ -x "$ROOTFS/usr/bin/plymouth" ]]; then
+    sudo cp -a "$ROOTFS/usr/bin/plymouth" "$INITRAMFS_DIR/usr/bin/plymouth"
+    sudo ln -sf /usr/bin/plymouth "$INITRAMFS_DIR/bin/plymouth"
+  fi
+  # Copy shared libraries required by plymouthd & plymouth using chroot ldd
+  for lib in $(sudo chroot "$ROOTFS" ldd "$PLYD_SRC" 2>/dev/null | awk '/=> \//{print $3}' | sort -u); do
+    if [[ -f "$ROOTFS$lib" ]]; then
+      sudo mkdir -p "$INITRAMFS_DIR$(dirname "$lib")"
+      sudo cp -aL "$ROOTFS$lib" "$INITRAMFS_DIR$lib"
+    fi
+  done
+  sudo cp -a "$ROOTFS/usr/lib/libply"* "$INITRAMFS_DIR/usr/lib/" 2>/dev/null || true
   sudo cp -a "$ROOTFS/usr/lib/plymouth/"* "$INITRAMFS_DIR/usr/lib/plymouth/" 2>/dev/null || true
   sudo cp -a "$ROOTFS/usr/share/plymouth/themes/samiros/"* "$INITRAMFS_DIR/usr/share/plymouth/themes/samiros/"
   sudo cp -a "$ROOTFS/etc/plymouth/plymouthd.conf" "$INITRAMFS_DIR/etc/plymouth/"

@@ -23,6 +23,8 @@ required_files=(
   "desktop/jgmenu/jgmenurc"
   "desktop/jgmenu/prepend.csv"
   "desktop/icons/SamirOS-Mono/index.theme"
+  "desktop/xorg/10-input.conf"
+  "desktop/pcmanfm/pcmanfm.conf"
   "browser/samir-browser.sh"
   "browser/policies/managed/samiros_policies.json"
   "installer/install-samiros.sh"

@@ -98,9 +98,12 @@ Theme=samiros
 ShowDelay=0
 EOF
 
-# Monochrome XDG Icon Theme
-sudo mkdir -p "$ROOTFS/usr/share/icons/SamirOS-Mono"
+# Monochrome XDG Icon Theme & Start Logo PNG
+sudo mkdir -p "$ROOTFS/usr/share/icons/SamirOS-Mono/48x48/apps" \
+  "$ROOTFS/usr/share/icons/hicolor/48x48/apps"
 sudo cp -r desktop/icons/SamirOS-Mono/* "$ROOTFS/usr/share/icons/SamirOS-Mono/"
+sudo cp build/branding/start-logo.png "$ROOTFS/usr/share/icons/SamirOS-Mono/48x48/apps/samiros-start.png"
+sudo cp build/branding/start-logo.png "$ROOTFS/usr/share/icons/hicolor/48x48/apps/samiros-start.png"
 sudo ln -sf samir-files.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/system-file-manager.svg"
 sudo ln -sf samir-browser.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/web-browser.svg"
 sudo ln -sf samir-settings.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/preferences-system.svg"
@@ -108,11 +111,13 @@ sudo ln -sf samir-terminal.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/ap
 sudo ln -sf samir-monitor.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/utilities-system-monitor.svg"
 sudo ln -sf samir-software.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/system-software-install.svg"
 sudo chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/SamirOS-Mono 2>/dev/null || true
+sudo chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
-# Desktop Environment Configs
+# Desktop Environment & Xorg Input Configs
 sudo mkdir -p "$ROOTFS/etc/xdg/openbox" "$ROOTFS/usr/share/themes/SamirOS-OLED/openbox-3" \
   "$ROOTFS/etc/xdg/tint2" "$ROOTFS/etc/xdg/jgmenu" "$ROOTFS/etc/xdg/dunst" \
-  "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/xdg/lxterminal" "$ROOTFS/etc/lightdm"
+  "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/xdg/lxterminal" "$ROOTFS/etc/lightdm" \
+  "$ROOTFS/etc/X11/xorg.conf.d" "$ROOTFS/etc/xdg/pcmanfm/samir"
 sudo cp desktop/openbox/rc.xml "$ROOTFS/etc/xdg/openbox/rc.xml"
 sudo cp desktop/openbox/autostart "$ROOTFS/etc/xdg/openbox/autostart"
 sudo chmod +x "$ROOTFS/etc/xdg/openbox/autostart"
@@ -125,6 +130,8 @@ sudo cp desktop/gtk-3.0/settings.ini "$ROOTFS/etc/xdg/gtk-3.0/settings.ini"
 sudo cp desktop/gtk-3.0/gtk.css "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 sudo cp desktop/lxterminal/lxterminal.conf "$ROOTFS/etc/xdg/lxterminal/lxterminal.conf"
 sudo cp desktop/lightdm/lightdm-gtk-greeter.conf "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+sudo cp desktop/xorg/10-input.conf "$ROOTFS/etc/X11/xorg.conf.d/10-input.conf"
+sudo cp desktop/pcmanfm/pcmanfm.conf "$ROOTFS/etc/xdg/pcmanfm/samir/pcmanfm.conf"
 
 # Security, firewall, sysctl, zram, doas
 sudo cp config/sysctl-samiros.conf "$ROOTFS/etc/sysctl.d/99-samiros.conf"
@@ -161,17 +168,52 @@ sudo chroot "$ROOTFS" /bin/sh -c "
   adduser ${SAMIROS_USER} plugdev
   echo '${SAMIROS_USER}:samiros' | chpasswd
   echo 'root:samiros' | chpasswd
-  mkdir -p /home/${SAMIROS_USER}/.config/openbox /home/${SAMIROS_USER}/.config/gtk-3.0 /home/${SAMIROS_USER}/.config/lxterminal
+  mkdir -p /home/${SAMIROS_USER}/.config/openbox /home/${SAMIROS_USER}/.config/gtk-3.0 \
+    /home/${SAMIROS_USER}/.config/lxterminal /home/${SAMIROS_USER}/.config/pcmanfm/samir \
+    /home/${SAMIROS_USER}/Desktop
   cp /etc/xdg/openbox/rc.xml /home/${SAMIROS_USER}/.config/openbox/
   cp /etc/xdg/openbox/autostart /home/${SAMIROS_USER}/.config/openbox/
   cp /etc/xdg/gtk-3.0/settings.ini /home/${SAMIROS_USER}/.config/gtk-3.0/
   cp /etc/xdg/gtk-3.0/gtk.css /home/${SAMIROS_USER}/.config/gtk-3.0/
   cp /etc/xdg/lxterminal/lxterminal.conf /home/${SAMIROS_USER}/.config/lxterminal/
+  cp /etc/xdg/pcmanfm/samir/pcmanfm.conf /home/${SAMIROS_USER}/.config/pcmanfm/samir/
+  for desk in samir-installer.desktop samir-files.desktop samir-browser.desktop samir-terminal.desktop samir-settings.desktop samir-monitor.desktop samir-software.desktop; do
+    cp /usr/share/applications/\$desk /home/${SAMIROS_USER}/Desktop/
+    chmod +x /home/${SAMIROS_USER}/Desktop/\$desk
+  done
   echo 'exec openbox-session' > /home/${SAMIROS_USER}/.xinitrc
   chown -R ${SAMIROS_USER}:${SAMIROS_USER} /home/${SAMIROS_USER}
 "
 
-# Configure LightDM default session & Live auto-login
+# Autoload hardware, input, audio, network & VirtualBox/VM drivers
+sudo mkdir -p "$ROOTFS/etc/modules-load.d" "$ROOTFS/etc/conf.d" "$ROOTFS/etc/local.d"
+sudo tee "$ROOTFS/etc/modules-load.d/samiros.conf" >/dev/null <<'EOF'
+vboxguest
+vboxvideo
+vmwgfx
+i915
+psmouse
+atkbd
+usbhid
+evdev
+snd_hda_intel
+snd_intel8x0
+e1000
+e1000e
+r8169
+iwlwifi
+btusb
+EOF
+
+sudo tee "$ROOTFS/etc/local.d/10-drivers.start" >/dev/null <<'EOF'
+#!/bin/sh
+for m in vboxguest vboxvideo vmwgfx i915 psmouse atkbd usbhid evdev snd_hda_intel snd_intel8x0 e1000 e1000e r8169 iwlwifi btusb; do
+  modprobe "$m" 2>/dev/null || true
+done
+EOF
+sudo chmod +x "$ROOTFS/etc/local.d/10-drivers.start"
+
+# Configure LightDM default session, service dependencies & Live auto-login
 sudo tee "$ROOTFS/etc/lightdm/lightdm.conf" >/dev/null <<EOF
 [Seat:*]
 user-session=openbox
@@ -180,15 +222,38 @@ autologin-user-timeout=0
 greeter-session=lightdm-gtk-greeter
 EOF
 
-# Enable essential OpenRC services only (minimal background services)
+sudo tee "$ROOTFS/etc/init.d/samiros-plymouth-quit" >/dev/null <<'EOF'
+#!/sbin/openrc-run
+description="Stop early Plymouth boot splash cleanly before LightDM/Xorg"
+
+depend() {
+  before lightdm xdm
+  after udev-settle modules
+}
+
+start() {
+  if [ -x /bin/plymouth ] || [ -x /usr/bin/plymouth ]; then
+    plymouth --wait=false quit 2>/dev/null || plymouth quit 2>/dev/null || true
+  fi
+  killall plymouthd 2>/dev/null || true
+  return 0
+}
+EOF
+sudo chmod +x "$ROOTFS/etc/init.d/samiros-plymouth-quit"
+
+sudo tee "$ROOTFS/etc/conf.d/lightdm" >/dev/null <<'EOF'
+rc_need="dbus elogind udev udev-settle samiros-plymouth-quit"
+EOF
+
+# Enable essential OpenRC services (hardware udev, audio/net/vbox, minimal background)
 sudo chroot "$ROOTFS" /bin/sh -c "
-  for svc in devfs dmesg mdev udev udev-trigger; do
+  for svc in devfs dmesg mdev udev udev-trigger udev-settle udev-postmount; do
     [ -x /etc/init.d/\$svc ] && rc-update add \$svc sysinit
   done
-  for svc in hostname bootmisc sysctl zram-init; do
+  for svc in hostname bootmisc sysctl localmount zram-init modules; do
     [ -x /etc/init.d/\$svc ] && rc-update add \$svc boot
   done
-  for svc in dbus elogind networkmanager bluetooth nftables chronyd lightdm local; do
+  for svc in dbus elogind samiros-plymouth-quit networkmanager bluetooth nftables chronyd virtualbox-guest-additions lightdm local; do
     [ -x /etc/init.d/\$svc ] && rc-update add \$svc default
   done
 "

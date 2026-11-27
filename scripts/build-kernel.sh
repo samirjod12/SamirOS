@@ -3,6 +3,7 @@ set -euo pipefail
 source config/samiros.conf
 
 mkdir -p build/kernel-src build/boot build/kernel-modules build-logs
+rm -rf build/boot/* build/kernel-modules/*
 
 TARBALL="build/kernel-src/linux-${KERNEL_VERSION}.tar.xz"
 SRC_DIR="build/kernel-src/linux-${KERNEL_VERSION}"

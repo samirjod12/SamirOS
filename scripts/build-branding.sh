@@ -11,9 +11,10 @@ if [[ ! -f "$SRC_LOGO" ]]; then
   echo "WARNING: Generating temporary monochrome placeholder until user commits assets/branding/samir-logo.png."
   PLACEHOLDER_ACTIVE=1
   convert -size 512x512 xc:none \
-    -stroke "#FFFFFF" -strokewidth 18 -fill none \
-    -draw "circle 256,256 256,64" \
-    -draw "line 170,256 342,256" \
+    -stroke "#FFFFFF" -strokewidth 24 -fill "#0D0D0D" \
+    -draw "polygon 256,36 452,146 452,366 256,476 60,366 60,146" \
+    -stroke none -fill "#FFFFFF" -gravity center -font DejaVu-Sans-Bold -pointsize 250 \
+    -annotate +0+10 "S" \
     "build/branding/master-logo.png"
 else
   cp "$SRC_LOGO" "build/branding/master-logo.png"
