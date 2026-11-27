@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetooth Manager
+Comment=Pair and manage Bluetooth devices
+Exec=blueman-manager
+Icon=bluetooth-active
+Terminal=false
+Categories=Settings;Network;

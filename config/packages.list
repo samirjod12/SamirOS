@@ -49,6 +49,8 @@ linux-firmware-rtl_bt
 linux-firmware-rtl_nic
 linux-firmware-realtek
 linux-firmware-brcm
+linux-firmware-mediatek
+linux-firmware-cypress
 mesa-dri-gallium
 mesa-egl
 mesa-gl
@@ -100,14 +102,23 @@ font-noto
 # Networking & Bluetooth & Audio
 networkmanager
 networkmanager-wifi
+networkmanager-bluetooth
+networkmanager-cli
+networkmanager-tui
 networkmanager-openrc
+network-manager-applet
 wpa_supplicant
+wireless-regdb
+iw
 bluez
 bluez-openrc
+bluez-deprecated
+blueman
 pipewire
 wireplumber
 pipewire-pulse
 pipewire-alsa
+pulseaudio-utils
 alsa-utils
 pavucontrol
 brightnessctl

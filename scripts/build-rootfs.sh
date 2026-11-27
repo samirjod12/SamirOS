@@ -80,9 +80,9 @@ sudo cp applications/desktop-entries/*.desktop "$ROOTFS/usr/share/applications/"
 sudo mkdir -p "$ROOTFS/etc/chromium/policies/managed"
 sudo cp browser/policies/managed/samiros_policies.json "$ROOTFS/etc/chromium/policies/managed/"
 
-# Branding assets
+# Branding assets & 1080p landscape wallpaper
 sudo mkdir -p "$ROOTFS/usr/share/samiros/branding"
-sudo cp build/branding/*.png "$ROOTFS/usr/share/samiros/branding/"
+sudo cp build/branding/*.png build/branding/*.jpg "$ROOTFS/usr/share/samiros/branding/"
 sudo cp build/branding/status.env "$ROOTFS/usr/share/samiros/branding/status.env"
 
 # Plymouth theme
@@ -110,6 +110,7 @@ sudo ln -sf samir-settings.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/ap
 sudo ln -sf samir-terminal.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/utilities-terminal.svg"
 sudo ln -sf samir-monitor.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/utilities-system-monitor.svg"
 sudo ln -sf samir-software.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/system-software-install.svg"
+sudo ln -sf ../status/bluetooth-active.svg "$ROOTFS/usr/share/icons/SamirOS-Mono/scalable/apps/bluetooth-active.svg"
 sudo chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/SamirOS-Mono 2>/dev/null || true
 sudo chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
@@ -158,6 +159,7 @@ sudo chroot "$ROOTFS" /bin/sh -c "
   addgroup -S input 2>/dev/null || true
   addgroup -S netdev 2>/dev/null || true
   addgroup -S plugdev 2>/dev/null || true
+  addgroup -S vboxsf 2>/dev/null || true
   addgroup ${SAMIROS_USER} 2>/dev/null || true
   adduser -D -s /bin/ash -G ${SAMIROS_USER} ${SAMIROS_USER}
   adduser ${SAMIROS_USER} wheel
@@ -166,18 +168,20 @@ sudo chroot "$ROOTFS" /bin/sh -c "
   adduser ${SAMIROS_USER} input
   adduser ${SAMIROS_USER} netdev
   adduser ${SAMIROS_USER} plugdev
+  adduser ${SAMIROS_USER} vboxsf
   echo '${SAMIROS_USER}:samiros' | chpasswd
   echo 'root:samiros' | chpasswd
   mkdir -p /home/${SAMIROS_USER}/.config/openbox /home/${SAMIROS_USER}/.config/gtk-3.0 \
     /home/${SAMIROS_USER}/.config/lxterminal /home/${SAMIROS_USER}/.config/pcmanfm/samir \
-    /home/${SAMIROS_USER}/Desktop
+    /home/${SAMIROS_USER}/.config/samiros /home/${SAMIROS_USER}/Desktop
+  echo '/usr/share/samiros/branding/wallpaper.jpg' > /home/${SAMIROS_USER}/.config/samiros/wallpaper
   cp /etc/xdg/openbox/rc.xml /home/${SAMIROS_USER}/.config/openbox/
   cp /etc/xdg/openbox/autostart /home/${SAMIROS_USER}/.config/openbox/
   cp /etc/xdg/gtk-3.0/settings.ini /home/${SAMIROS_USER}/.config/gtk-3.0/
   cp /etc/xdg/gtk-3.0/gtk.css /home/${SAMIROS_USER}/.config/gtk-3.0/
   cp /etc/xdg/lxterminal/lxterminal.conf /home/${SAMIROS_USER}/.config/lxterminal/
   cp /etc/xdg/pcmanfm/samir/pcmanfm.conf /home/${SAMIROS_USER}/.config/pcmanfm/samir/
-  for desk in samir-installer.desktop samir-files.desktop samir-browser.desktop samir-terminal.desktop samir-settings.desktop samir-monitor.desktop samir-software.desktop; do
+  for desk in samir-installer.desktop samir-files.desktop samir-browser.desktop samir-terminal.desktop samir-network.desktop samir-bluetooth.desktop samir-settings.desktop samir-monitor.desktop samir-software.desktop; do
     cp /usr/share/applications/\$desk /home/${SAMIROS_USER}/Desktop/
     chmod +x /home/${SAMIROS_USER}/Desktop/\$desk
   done
@@ -190,6 +194,7 @@ sudo mkdir -p "$ROOTFS/etc/modules-load.d" "$ROOTFS/etc/conf.d" "$ROOTFS/etc/loc
 sudo tee "$ROOTFS/etc/modules-load.d/samiros.conf" >/dev/null <<'EOF'
 vboxguest
 vboxvideo
+vboxsf
 vmwgfx
 i915
 psmouse
@@ -202,12 +207,24 @@ e1000
 e1000e
 r8169
 iwlwifi
+ath9k
+ath9k_htc
+ath10k_pci
+rtw88_8821ce
+rtw88_8822ce
+mt7601u
+brcmfmac
 btusb
+btintel
+btrtl
+btbcm
+rfcomm
 EOF
 
 sudo tee "$ROOTFS/etc/local.d/10-drivers.start" >/dev/null <<'EOF'
 #!/bin/sh
-for m in vboxguest vboxvideo vmwgfx i915 psmouse atkbd usbhid evdev snd_hda_intel snd_intel8x0 e1000 e1000e r8169 iwlwifi btusb; do
+rfkill unblock all 2>/dev/null || true
+for m in vboxguest vboxvideo vboxsf vmwgfx i915 psmouse atkbd usbhid evdev snd_hda_intel snd_intel8x0 e1000 e1000e r8169 iwlwifi ath9k ath9k_htc ath10k_pci rtw88_8821ce rtw88_8822ce mt7601u brcmfmac btusb btintel btrtl btbcm rfcomm; do
   modprobe "$m" 2>/dev/null || true
 done
 EOF

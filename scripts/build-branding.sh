@@ -21,12 +21,20 @@ else
 fi
 
 # Generate aspect-ratio-preserved transparent PNG assets without distortion or cropping
-convert "build/branding/master-logo.png" -resize 160x160 -background none "build/branding/plymouth-logo.png"
-convert "build/branding/master-logo.png" -resize 48x48   -background none "build/branding/start-logo.png"
-convert "build/branding/master-logo.png" -resize 128x128 -background none "build/branding/login-logo.png"
-convert "build/branding/master-logo.png" -resize 96x96   -background none "build/branding/about-logo.png"
+convert "build/branding/master-logo.png" -trim +repage -resize 152x152 -gravity center -background none -extent 160x160 "build/branding/plymouth-logo.png"
+convert "build/branding/master-logo.png" -trim +repage -resize 44x44   -gravity center -background none -extent 48x48   "build/branding/start-logo.png"
+convert "build/branding/master-logo.png" -trim +repage -resize 120x120 -gravity center -background none -extent 128x128 "build/branding/login-logo.png"
+convert "build/branding/master-logo.png" -trim +repage -resize 88x88   -gravity center -background none -extent 96x96   "build/branding/about-logo.png"
 
-# OLED black wallpaper & Plymouth minimal progress bar pixel textures
+# Desktop & Greeter Wallpaper (1920x1080 16:9 landscape from assets/branding/samir-wallpaper.jpg)
+SRC_WALLPAPER="assets/branding/samir-wallpaper.jpg"
+if [[ -f "$SRC_WALLPAPER" ]]; then
+  convert "$SRC_WALLPAPER" -auto-orient -resize 1920x1080^ -gravity center -extent 1920x1080 -quality 92 -strip "build/branding/wallpaper.jpg"
+else
+  convert -size 1920x1080 xc:"#000000" "build/branding/wallpaper.jpg"
+fi
+
+# OLED black fallback & Plymouth minimal progress bar pixel textures
 convert -size 1x1 xc:"#000000" "build/branding/oled-black.png"
 convert -size 4x2 xc:"#262626" "build/branding/progress-track.png"
 convert -size 4x2 xc:"#FFFFFF" "build/branding/progress-fill.png"

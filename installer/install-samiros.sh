@@ -96,7 +96,7 @@ if [ "$TARGET_USER" != "samir" ]; then
     chroot "$MNT" sh -c "
       addgroup ${TARGET_USER} 2>/dev/null || true
       adduser -D -s /bin/ash -G ${TARGET_USER} ${TARGET_USER}
-      for g in wheel audio video input netdev plugdev; do adduser ${TARGET_USER} \$g 2>/dev/null || true; done
+      for g in wheel audio video input netdev plugdev vboxsf; do adduser ${TARGET_USER} \$g 2>/dev/null || true; done
       cp -a /home/samir/. /home/${TARGET_USER}/
       chown -R ${TARGET_USER}:${TARGET_USER} /home/${TARGET_USER}
     "

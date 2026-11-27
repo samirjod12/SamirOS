@@ -3,8 +3,10 @@ Samir Browser,/usr/local/bin/samir-browser,samir-browser
 Samir Terminal,lxterminal,samir-terminal
 ^sep()
 Samir Settings,/usr/local/bin/samir-settings,samir-settings
+Samir Network & Wi-Fi,/usr/local/bin/samir-network,samir-network
+Bluetooth Manager,blueman-manager,bluetooth-active
+Audio Mixer,pavucontrol,audio-volume-high
 Samir Monitor,/usr/local/bin/samir-monitor,samir-monitor
-Samir Network,/usr/local/bin/samir-network,samir-network
 Samir Software,/usr/local/bin/samir-software,samir-software
 Samir Installer,/usr/local/bin/samir-installer,samir-installer
 About SamirOS,/usr/local/bin/samir-about,samir-about

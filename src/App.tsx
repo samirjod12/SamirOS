@@ -195,13 +195,17 @@ export default function App() {
         {/* Logo & Physical Hardware Transparency Notice */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="border border-neutral-800 rounded-md p-5 flex items-start gap-4">
-            <AlertTriangle className="w-5 h-5 text-white shrink-0 mt-0.5" strokeWidth={1.5} />
+            <img
+              src="/assets/aistudio/Futuristic_White_S_Orbit_Emblem_be510b35.png"
+              alt="SamirOS Official Logo"
+              className="w-11 h-8 object-contain shrink-0 mt-0.5"
+            />
             <div className="space-y-1.5">
-              <h2 className="text-sm font-semibold text-white">Official Logo Asset Slot</h2>
+              <h2 className="text-sm font-semibold text-white">Official Branding & Wallpaper Active</h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                No image attachment was present in the prompt context. Commit your exact white-on-transparent PNG to{' '}
-                <code className="text-white">assets/branding/samir-logo.png</code> before building a release ISO. Until
-                added, <code className="text-white">scripts/build-branding.sh</code> uses a neutral placeholder mark.
+                Official emblem committed to <code className="text-white">assets/branding/samir-logo.png</code> and
+                1080p landscape wallpaper committed to <code className="text-white">assets/branding/samir-wallpaper.jpg</code>.
+                Scaled by <code className="text-white">scripts/build-branding.sh</code> for Plymouth, LightDM, Start Menu, Desktop, and About.
               </p>
             </div>
           </div>

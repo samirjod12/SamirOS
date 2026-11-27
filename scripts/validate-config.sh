@@ -25,6 +25,8 @@ required_files=(
   "desktop/icons/SamirOS-Mono/index.theme"
   "desktop/xorg/10-input.conf"
   "desktop/pcmanfm/pcmanfm.conf"
+  "assets/branding/samir-logo.png"
+  "assets/branding/samir-wallpaper.jpg"
   "browser/samir-browser.sh"
   "browser/policies/managed/samiros_policies.json"
   "installer/install-samiros.sh"

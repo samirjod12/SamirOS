@@ -86,7 +86,7 @@ static void on_apply_clicked(GtkButton *btn, gpointer user_data) {
     }
 
     if (wp && strcmp(wp, "SOLID_OLED") != 0 && wp[0] == '/') {
-        snprintf(cmd, sizeof(cmd), "feh --bg-scale '%s' 2>/dev/null || xsetroot -solid '#000000'", wp);
+        snprintf(cmd, sizeof(cmd), "feh --bg-fill '%s' 2>/dev/null || xsetroot -solid '#000000'", wp);
         samir_run_cmd(cmd, NULL, 0);
     } else {
         samir_run_cmd("xsetroot -solid '#000000'", NULL, 0);
@@ -106,10 +106,10 @@ static void on_apply_clicked(GtkButton *btn, gpointer user_data) {
     }
 
     gboolean wifi_on = gtk_switch_get_active(GTK_SWITCH(app->wifi_switch));
-    samir_run_cmd(wifi_on ? "nmcli radio wifi on 2>/dev/null || true" : "nmcli radio wifi off 2>/dev/null || true", NULL, 0);
+    samir_run_cmd(wifi_on ? "rfkill unblock wifi 2>/dev/null || true; nmcli radio wifi on 2>/dev/null || true" : "nmcli radio wifi off 2>/dev/null || true", NULL, 0);
 
     gboolean bt_on = gtk_switch_get_active(GTK_SWITCH(app->bt_switch));
-    samir_run_cmd(bt_on ? "bluetoothctl power on 2>/dev/null || true" : "bluetoothctl power off 2>/dev/null || true", NULL, 0);
+    samir_run_cmd(bt_on ? "rfkill unblock bluetooth 2>/dev/null || true; bluetoothctl power on 2>/dev/null || true" : "bluetoothctl power off 2>/dev/null || true", NULL, 0);
 
     save_apply_script(res, kbd, mouse, dpms, wp);
     gtk_label_set_text(GTK_LABEL(app->status_label), "System settings applied and saved.");
@@ -165,7 +165,20 @@ int main(int argc, char *argv[]) {
     gtk_widget_set_hexpand(app.mouse_scale, TRUE);
 
     app.wp_entry = gtk_entry_new();
-    gtk_entry_set_text(GTK_ENTRY(app.wp_entry), "SOLID_OLED");
+    char cur_wp[512] = "/usr/share/samiros/branding/wallpaper.jpg";
+    {
+        char wpath[512];
+        snprintf(wpath, sizeof(wpath), "%s/.config/samiros/wallpaper", g_get_home_dir());
+        FILE *wf = fopen(wpath, "r");
+        if (wf) {
+            if (fgets(cur_wp, sizeof(cur_wp), wf)) {
+                size_t len = strlen(cur_wp);
+                if (len > 0 && cur_wp[len - 1] == '\n') cur_wp[len - 1] = '\0';
+            }
+            fclose(wf);
+        }
+    }
+    gtk_entry_set_text(GTK_ENTRY(app.wp_entry), cur_wp);
 
     gtk_grid_attach(GTK_GRID(grid1), gtk_label_new("Display Resolution"), 0, 0, 1, 1);
     gtk_grid_attach(GTK_GRID(grid1), app.res_combo, 1, 0, 1, 1);
@@ -173,7 +186,7 @@ int main(int argc, char *argv[]) {
     gtk_grid_attach(GTK_GRID(grid1), app.kbd_combo, 1, 1, 1, 1);
     gtk_grid_attach(GTK_GRID(grid1), gtk_label_new("Mouse Sensitivity"), 0, 2, 1, 1);
     gtk_grid_attach(GTK_GRID(grid1), app.mouse_scale, 1, 2, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid1), gtk_label_new("Wallpaper (SOLID_OLED or path)"), 0, 3, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid1), gtk_label_new("Wallpaper (path or SOLID_OLED)"), 0, 3, 1, 1);
     gtk_grid_attach(GTK_GRID(grid1), app.wp_entry, 1, 3, 1, 1);
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), grid1, gtk_label_new("Display & Input"));
 
@@ -186,6 +199,7 @@ int main(int argc, char *argv[]) {
     app.wifi_switch = gtk_switch_new();
     gtk_switch_set_active(GTK_SWITCH(app.wifi_switch), TRUE);
     app.bt_switch = gtk_switch_new();
+    gtk_switch_set_active(GTK_SWITCH(app.bt_switch), TRUE);
     app.vol_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 5);
     gtk_range_set_value(GTK_RANGE(app.vol_scale), 80);
     gtk_widget_set_hexpand(app.vol_scale, TRUE);

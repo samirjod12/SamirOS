@@ -1,26 +1,41 @@
 #!/bin/sh
 # SamirOS Lightweight Monochrome System Tray Indicators
-# Uses yad --notification icons with SamiROS-Mono white outline SVG icons
-# Zero polling bloat (updates every 15s, 0 external network requests).
+# Uses yad --notification icons with SamirOS-Mono white outline SVG icons
+# Launches Volume + Battery always, and Network/Bluetooth fallbacks if nm-applet/blueman-applet aren't active.
 
 ICON_DIR="/usr/share/icons/SamirOS-Mono/scalable/status"
 
-# Network tray icon
-(
-    while true; do
-        if nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q "wifi:connected"; then
-            echo "icon:${ICON_DIR}/network-wireless-signal-excellent.svg"
-            echo "tooltip:Wi-Fi Connected (Click for Network)"
-        elif nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q "ethernet:connected"; then
-            echo "icon:${ICON_DIR}/network-wired.svg"
-            echo "tooltip:Ethernet Connected (Click for Network)"
-        else
-            echo "icon:${ICON_DIR}/network-offline.svg"
-            echo "tooltip:Network Disconnected (Click to Configure)"
-        fi
-        sleep 15
-    done
-) | yad --notification --listen --command="/usr/local/bin/samir-network" &
+sleep 2
+
+# Fallback Network tray icon (only if nm-applet isn't running)
+if ! pgrep -x nm-applet >/dev/null 2>&1; then
+    (
+        while true; do
+            if nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q "wifi:connected"; then
+                echo "icon:${ICON_DIR}/network-wireless-signal-excellent.svg"
+                echo "tooltip:Wi-Fi Connected (Click for Network)"
+            elif nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q "ethernet:connected"; then
+                echo "icon:${ICON_DIR}/network-wired.svg"
+                echo "tooltip:Ethernet Connected (Click for Network)"
+            else
+                echo "icon:${ICON_DIR}/network-offline.svg"
+                echo "tooltip:Network Disconnected (Click to Configure)"
+            fi
+            sleep 15
+        done
+    ) | yad --notification --listen --command="/usr/local/bin/samir-network" &
+fi
+
+# Fallback Bluetooth tray icon (only if blueman-applet isn't running)
+if ! pgrep -x blueman-applet >/dev/null 2>&1; then
+    (
+        while true; do
+            echo "icon:${ICON_DIR}/bluetooth-active.svg"
+            echo "tooltip:Bluetooth Manager (Click to Open)"
+            sleep 20
+        done
+    ) | yad --notification --listen --command="blueman-manager" &
+fi
 
 # Volume tray icon
 (
@@ -29,14 +44,14 @@ ICON_DIR="/usr/share/icons/SamirOS-Mono/scalable/status"
         VOL="$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -oE '[0-9]+%' | head -n1)"
         if [ "$MUTE" = "yes" ]; then
             echo "icon:${ICON_DIR}/audio-volume-muted.svg"
-            echo "tooltip:Volume Muted"
+            echo "tooltip:Volume Muted (Click for Audio)"
         else
             echo "icon:${ICON_DIR}/audio-volume-high.svg"
-            echo "tooltip:Volume ${VOL:-100%}"
+            echo "tooltip:Volume ${VOL:-100%} (Click for Audio)"
         fi
         sleep 10
     done
-) | yad --notification --listen --command="/usr/local/bin/samir-settings --page audio" &
+) | yad --notification --listen --command="pavucontrol" &
 
 # Battery tray icon (only displayed if a battery device exists in /sys/class/power_supply)
 if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
@@ -55,7 +70,7 @@ if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
             echo "tooltip:Battery ${CAP}% (${STAT})"
             sleep 30
         done
-    ) | yad --notification --listen --command="/usr/local/bin/samir-settings --page power" &
+    ) | yad --notification --listen --command="/usr/local/bin/samir-settings" &
 fi
 
 wait
